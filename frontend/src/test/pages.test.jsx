@@ -240,7 +240,7 @@ test('the state map explains each kind of dot and plans a constituency', async (
     : { id, district: 'South', place: 'Sitapur', constituency_number: null, constituency: null, stations: [] }))
   api.elections.mockResolvedValue([{ id: 4, name: 'General', polling_date: '2027-04-18' }])
   api.planConstituency.mockResolvedValue({ id: 9 })
-  renderPage(<Geography />, { path: '/geography?view=state' })
+  renderPage(<Geography />)
 
   await userEvent.click(await screen.findByRole('button', { name: 'site 11' }))
   expect(await screen.findByText('2 polling stations')).toBeInTheDocument()
@@ -262,4 +262,17 @@ test('the state map explains each kind of dot and plans a constituency', async (
   await userEvent.selectOptions(screen.getByLabelText('Election'), 'General')
   await userEvent.click(screen.getByRole('button', { name: 'Create scenario' }))
   await waitFor(() => expect(api.planConstituency).toHaveBeenCalledWith('Andhra Pradesh', '80', { election_id: 4, name: 'Central, real stations' }))
+})
+
+test('a real district is selected before the synthetic samples', async () => {
+  const sample = { ...scenario, district: { ...scenario.district, is_synthetic: true } }
+  api.scenarios.mockResolvedValue([sample, { ...sample, id: 2, name: 'Real', district: { id: 2, name: 'NTR', state: 'Andhra Pradesh', is_synthetic: false } }])
+  api.login.mockResolvedValue({ access_token: 't', user: { id: 1, full_name: 'P', role: 'planner' } })
+  localStorage.setItem('qelms.scenario', '1')
+  renderApp('/login')
+  await userEvent.click(await screen.findByRole('radio', { name: 'Planner' }))
+  await userEvent.type(screen.getByLabelText('Username'), 'planner')
+  await userEvent.type(screen.getByLabelText('Password'), 'secret')
+  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+  expect(await screen.findByLabelText('Scenario')).toHaveDisplayValue('Real')
 })

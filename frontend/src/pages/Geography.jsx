@@ -1,6 +1,7 @@
 import { useDeferredValue, useState } from 'react'
 import { NeedsData, PageHeader } from '../components/layout/PageHeader'
 import { StateMap } from '../components/map/StateMap'
+import { STATE } from '../components/map/stateText'
 import { MapPanel } from '../components/map/MapPanel'
 import { Card, Facts, MetricCard } from '../components/ui/Card'
 import { DataTable } from '../components/ui/DataTable'
@@ -113,18 +114,18 @@ function ScenarioMap() {
 }
 
 const VIEWS = {
-  scenario: ["Scenario map", "Distances and coverage are computed in PostGIS as straight lines on the earth's surface."],
-  state: ['Andhra Pradesh', 'Published polling station positions and the villages and towns they serve.'],
+  state: [STATE, 'Published polling station positions and the villages and towns they serve.'],
+  scenario: ['Scenario map', "Distances and coverage are computed in PostGIS as straight lines on the earth's surface."],
 }
 
 export default function Geography() {
   const [params, setParams] = useSearchParams()
-  const view = params.get('view') === 'state' ? 'state' : 'scenario'
+  const view = params.get('view') === 'scenario' ? 'scenario' : 'state'
   return (
     <>
       <PageHeader title="Geographical Analysis" description={VIEWS[view][1]} />
-      <Tabs label="Maps" tabs={Object.entries(VIEWS).map(([key, [label]]) => [key, label])} value={view} onChange={(key) => setParams(key === 'state' ? { view: key } : {})} />
-      {view === 'state' ? <StateMap state="Andhra Pradesh" /> : <ScenarioMap />}
+      <Tabs label="Maps" tabs={Object.entries(VIEWS).map(([key, [label]]) => [key, label])} value={view} onChange={(key) => setParams(key === 'scenario' ? { view: key } : {})} />
+      {view === 'state' ? <StateMap state={STATE} /> : <ScenarioMap />}
     </>
   )
 }

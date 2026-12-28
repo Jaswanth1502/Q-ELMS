@@ -16,6 +16,7 @@ import { ErrorState, Notice, Skeleton } from '../ui/Feedback'
 import { SelectField, TextField } from '../ui/Field'
 import { DotLayer } from './DotLayer'
 import { Legend, MapFrame } from './MapFrame'
+import { DOTS_NOTE } from './stateText'
 
 const Line = ({ label, children }) => <p style={{ margin: '2px 0' }}><span className="text-muted">{label}</span> {children}</p>
 
@@ -92,25 +93,48 @@ function PlanConstituency({ state, constituencies }) {
   )
 }
 
-export function StateMap({ state }) {
-  const { canEdit } = useAuth()
-  const board = useApi(['polling-map', state], () => api.pollingMap(state))
-  const [district, setDistrict] = useState(null)
+/** The map of a state with its stations, voter zones and details. `district` limits it to one district. */
+export function StateDots({ data, district, onDistrict, height }) {
   const [picked, setPicked] = useState(null)
   const [layers, setLayers] = useState({ streets: true, stations: true, zones: true })
-  const data = board.data
-  const shown = data?.districts.find((d) => d.id === district)
-  const rings = useMemo(() => (shown ? [shown] : (data?.districts ?? [])).flatMap((d) => d.boundary.coordinates), [data, shown])
+  const shown = data.districts.find((d) => d.id === district)
+  const standIns = shown ? shown.stand_ins > 0 : data.districts.some((d) => d.stand_ins)
+  const rings = useMemo(() => (shown ? [shown] : data.districts).flatMap((d) => d.boundary.coordinates), [data, shown])
   const only = useCallback((rows) => (district ? rows.filter((r) => r[3] === district) : rows), [district])
-  const sites = useMemo(() => (data && layers.stations ? only(data.sites) : []), [data, layers.stations, only])
-  const zones = useMemo(() => (data && layers.zones ? only(data.zones) : []), [data, layers.zones, only])
+  const sites = useMemo(() => (layers.stations ? only(data.sites) : []), [data, layers.stations, only])
+  const zones = useMemo(() => (layers.zones ? only(data.zones) : []), [data, layers.zones, only])
   const popup = useRef(null)
   // The box grows when its details arrive, so Leaflet has to place it again.
   const placePopup = useCallback(() => popup.current?.update(), [])
-  const choose = useCallback((id) => {
-    setPicked(null)
-    setDistrict(id)
-  }, [])
+  // A box belongs to the view it was opened in, so it closes when the district changes.
+  const pick = useCallback((dot) => setPicked({ ...dot, district }), [district])
+  return (
+    <MapFrame label={`Map of ${data.state}`} homeLabel={shown ? 'Show the whole district' : 'Show the whole state'} rings={rings} height={height}
+      options={[['stations', 'Polling stations'], ['zones', 'Voter zones']]} layers={layers} onLayers={setLayers}
+      legend={<>
+        <Legend fill="var(--color-primary)">Polling station, official position</Legend>
+        <Legend fill="var(--color-slate)">Voter zone</Legend>
+        {standIns && <Legend fill="var(--color-amber)">Stand-in, no official position</Legend>}
+      </>}>
+      <DotLayer districts={data.districts} selected={district} sites={sites} zones={zones} onPick={pick} onDistrict={onDistrict} />
+      {picked?.district === district && (
+        <Popup ref={popup} key={`${picked.kind}${picked.row[0]}`} position={[picked.row[1], picked.row[2]]} eventHandlers={{ remove: () => setPicked((now) => (now === picked ? null : now)) }}>
+          <div style={{ width: 230 }}>
+            {picked.kind === 'site' ? <SiteDetails row={picked.row} perStation={data.voters_per_station} onLoaded={placePopup} />
+              : <ZoneDetails row={picked.row} perStation={data.voters_per_station} district={data.districts.find((d) => d.id === picked.row[3]).name} />}
+          </div>
+        </Popup>
+      )}
+    </MapFrame>
+  )
+}
+
+export function StateMap({ state }) {
+  const { canEdit } = useAuth()
+  const board = useApi(['polling-map', state], () => api.pollingMap(state))
+  const [district, choose] = useState(null)
+  const data = board.data
+  const shown = data?.districts.find((d) => d.id === district)
 
   if (board.error && !data) return <div className="card"><ErrorState error={board.error} onRetry={board.reload} /></div>
   if (!data) return <Skeleton rows={12} />
@@ -127,25 +151,9 @@ export function StateMap({ state }) {
         <MetricCard label="Stand-ins" value={integer(standIns)} note="Towns without a published position" />
       </div>
       <div className="grid items-start gap-4 xl:grid-cols-4">
-        <Card padded={false} title={where} note="Click a dot for its details, or a district to open it" className="xl:col-span-3"
+        <Card padded={false} title={where} note={DOTS_NOTE} className="xl:col-span-3"
           actions={shown && <Button size="sm" onClick={() => choose(null)}>Show all districts</Button>}>
-          <MapFrame label={`Map of ${state}`} homeLabel={shown ? 'Show the whole district' : 'Show the whole state'} rings={rings} height="min(720px, 130vw)"
-            options={[['stations', 'Polling stations'], ['zones', 'Voter zones']]} layers={layers} onLayers={setLayers}
-            legend={<>
-              <Legend fill="var(--color-primary)">Polling station, official position</Legend>
-              <Legend fill="var(--color-slate)">Voter zone</Legend>
-              {standIns > 0 && <Legend fill="var(--color-amber)">Stand-in, no official position</Legend>}
-            </>}>
-            <DotLayer districts={data.districts} selected={district} sites={sites} zones={zones} onPick={setPicked} onDistrict={choose} />
-            {picked && (
-              <Popup ref={popup} key={`${picked.kind}${picked.row[0]}`} position={[picked.row[1], picked.row[2]]} eventHandlers={{ remove: () => setPicked((now) => (now === picked ? null : now)) }}>
-                <div style={{ width: 230 }}>
-                  {picked.kind === 'site' ? <SiteDetails row={picked.row} perStation={data.voters_per_station} onLoaded={placePopup} />
-                    : <ZoneDetails row={picked.row} perStation={data.voters_per_station} district={data.districts.find((d) => d.id === picked.row[3]).name} />}
-                </div>
-              </Popup>
-            )}
-          </MapFrame>
+          <StateDots data={data} district={district} onDistrict={choose} height="min(720px, 130vw)" />
         </Card>
         <div className="flex flex-col gap-4">
           <Card title="District">

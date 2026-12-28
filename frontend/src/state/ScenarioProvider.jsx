@@ -3,7 +3,8 @@ import { useApi } from '../hooks/useApi'
 import { api } from '../services/api'
 import { ScenarioContext } from './scenario'
 
-const KEY = 'qelms.scenario'
+// Not 'qelms.scenario': browsers may remember a sample there from before real districts existed.
+const KEY = 'qelms.selected-scenario'
 
 /** The scenario chosen in the header. Every page works on this one. */
 export function ScenarioProvider({ children }) {
@@ -13,6 +14,8 @@ export function ScenarioProvider({ children }) {
     const scenarios = data ?? []
     const scenario =
       scenarios.find((s) => s.id === selectedId) ??
+      // Real districts come before the synthetic samples.
+      scenarios.find((s) => s.status === 'active' && s.district.is_synthetic === false) ??
       scenarios.find((s) => s.status === 'active') ??
       scenarios[0] ??
       null

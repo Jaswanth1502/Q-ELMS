@@ -1,13 +1,17 @@
 import { Building2, CircleCheck, IndianRupee, Route, Users } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BarList } from '../components/charts/Charts'
 import { NeedsData, PageHeader } from '../components/layout/PageHeader'
 import { MapPanel } from '../components/map/MapPanel'
+import { DOTS_NOTE, STATE } from '../components/map/stateText'
+import { StateDots } from '../components/map/StateMap'
 import { Button } from '../components/ui/Button'
 import { Card, Meter, MetricCard } from '../components/ui/Card'
 import { DataTable } from '../components/ui/DataTable'
 import { EmptyState, ErrorState, Loadable, Skeleton } from '../components/ui/Feedback'
 import { RunProgress } from '../components/ui/RunProgress'
+import { Tabs } from '../components/ui/Tabs'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { useApi } from '../hooks/useApi'
 import { api } from '../services/api'
@@ -31,6 +35,31 @@ function Workflow({ scenario, board }) {
         </li>
       ))}
     </ol>
+  )
+}
+
+/** The real stations of the state first; the plan of the chosen scenario on the second tab. */
+function MapCard({ scenario, run, zones, plan, district }) {
+  const [view, setView] = useState('state')
+  const [area, setArea] = useState(null)
+  const board = useApi(view === 'state' ? ['polling-map', STATE] : null, () => api.pollingMap(STATE))
+  const link = (path) => <Link to={path} className="text-primary hover:underline">Open the map page</Link>
+  return (
+    <Card padded={false} title={view === 'state' ? 'Polling stations and voter zones' : 'Station allocation'}
+      note={view === 'state' ? DOTS_NOTE : run ? `Plan of run ${run.id}` : 'Demand zones of the active dataset'}
+      actions={<>
+        {view === 'state' && area && <Button size="sm" onClick={() => setArea(null)}>Show all districts</Button>}
+        {link(view === 'state' ? '/geography' : '/geography?view=scenario')}
+      </>}>
+      <Tabs label="Dashboard maps" value={view} onChange={setView} tabs={[['state', STATE], ['scenario', scenario.name]]} />
+      {view === 'state' ? (
+        <Loadable request={board} rows={8}>{(data) => <StateDots data={data} district={area} onDistrict={setArea} height="min(660px, 130vw)" />}</Loadable>
+      ) : !scenario.dataset_id ? <EmptyState title="No dataset yet" action={<Link to="/datasets" className="text-primary hover:underline">Create one</Link>} /> : (
+        <Loadable request={district} rows={8}>
+          {(d) => <MapPanel boundary={d.boundary} zones={zones ?? []} stations={plan?.stations} assignments={plan?.assignments} height={500} />}
+        </Loadable>
+      )}
+    </Card>
   )
 }
 
@@ -62,25 +91,17 @@ export default function Dashboard() {
         <MetricCard label="Lowest plan cost" value={rupees(result?.objective_total)} note={run ? `${SOLVERS[run.solver_type].label}, run ${run.id}` : 'No plan yet'} icon={IndianRupee} />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Card title="Station allocation" note={run ? `Plan of run ${run.id}` : 'Demand zones of the active dataset'} padded={false} className="xl:col-span-2"
-          actions={<Link to="/geography" className="text-primary hover:underline">Open the map page</Link>}>
-          {!scenario.dataset_id ? <EmptyState title="No dataset yet" action={<Link to="/datasets" className="text-primary hover:underline">Create one</Link>} /> : (
-            <Loadable request={district} rows={8}>
-              {(d) => <MapPanel boundary={d.boundary} zones={zones.data ?? []} stations={plan.data?.stations} assignments={plan.data?.assignments} height={380} />}
-            </Loadable>
+      <MapCard scenario={scenario} run={run} zones={zones.data} plan={plan.data} district={district} />
+
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        <Card title="Scenario progress"><Workflow scenario={scenario} board={board.data} /></Card>
+        <Card title="Resource use" note={run ? 'Units used by the plan and usable supply' : undefined}>
+          {use.length === 0 ? <p className="text-muted">Shown once a feasible plan exists.</p> : (
+            <div className="flex flex-col gap-4">
+              {use.map((r) => <Meter key={r.resource} label={RESOURCES[r.resource]} value={r.used} max={r.available} text={`${integer(r.used)} / ${integer(r.available)} (${percent(r.used / r.available, 0)})`} />)}
+            </div>
           )}
         </Card>
-        <div className="flex flex-col gap-4">
-          <Card title="Scenario progress"><Workflow scenario={scenario} board={board.data} /></Card>
-          <Card title="Resource use" note={run ? 'Units used by the plan and usable supply' : undefined}>
-            {use.length === 0 ? <p className="text-muted">Shown once a feasible plan exists.</p> : (
-              <div className="flex flex-col gap-4">
-                {use.map((r) => <Meter key={r.resource} label={RESOURCES[r.resource]} value={r.used} max={r.available} text={`${integer(r.used)} / ${integer(r.available)} (${percent(r.used / r.available, 0)})`} />)}
-              </div>
-            )}
-          </Card>
-        </div>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
