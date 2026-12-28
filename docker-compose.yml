@@ -1,0 +1,62 @@
+x-backend: &backend
+  build: ./backend
+  image: q-elms-backend
+  environment: &backend-env
+    DATABASE_URL: postgresql+psycopg://qelms:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/qelms
+    JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+    MAX_QUBITS: ${MAX_QUBITS:-20}
+
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_USER: qelms
+      POSTGRES_DB: qelms
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qelms -d qelms -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Applies migrations and loads the demonstration data once, then exits.
+  setup:
+    <<: *backend
+    command: ["sh", "-c", "alembic upgrade head && python -m app.seed"]
+    environment:
+      <<: *backend-env
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_PLANNER_PASSWORD: ${SEED_PLANNER_PASSWORD:-}
+      SEED_VIEWER_PASSWORD: ${SEED_VIEWER_PASSWORD:-}
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.jobs.worker"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports: ["${WEB_PORT:-8080}:80"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  db-data:
