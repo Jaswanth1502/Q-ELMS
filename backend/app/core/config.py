@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://qelms:qelms@localhost:5432/qelms"
     jwt_secret: str = Field(min_length=32)
     access_token_minutes: int = 480
+    # Whether visitors may create their own read-only account, and how many may do so per hour in total.
+    allow_signup: bool = True
+    signups_per_hour: int = Field(default=20, ge=1)
     cors_origins: str = "http://localhost:5173"
     log_level: str = "INFO"
 

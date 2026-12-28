@@ -5,6 +5,7 @@ schemas are in [`api/openapi.json`](api/openapi.json). A running installation se
 interactively at `/api/docs` (that page loads its viewer from a public CDN).
 
 * Base path: `/api/v1`. Bodies are JSON, except the CSV import, which is multipart form data.
+* Public: sign-in, sign-up and the health check. Every other call needs a token.
 * Send `Authorization: Bearer <token>` with the token from `POST /api/v1/auth/login`. Tokens last 8 hours.
 * Viewers can read everything and export reports. Changes need the planner or administrator role.
   Accounts and the audit log need the administrator role.
@@ -24,6 +25,8 @@ interactively at `/api/docs` (that page loads its viewer from a public CDN).
 | Method | Path | Purpose |
 |---|---|---|
 | `POST` | `/auth/login` | Login |
+| `GET` | `/auth/signup` | Whether visitors may create their own account on this installation. |
+| `POST` | `/auth/signup` | Create a viewer account and sign in. An administrator can grant another role later. |
 | `GET` | `/auth/me` | Me |
 | `GET` | `/users` | List Users |
 | `POST` | `/users` | Create User |

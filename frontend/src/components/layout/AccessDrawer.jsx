@@ -5,7 +5,7 @@ import { useForm } from '../../hooks/useForm'
 import { api } from '../../services/api'
 import { useAuth } from '../../state/auth'
 import { dateTime, title } from '../../utils/format'
-import { text } from '../../utils/validation'
+import { text, username } from '../../utils/validation'
 import { Button } from '../ui/Button'
 import { DataTable } from '../ui/DataTable'
 import { Drawer } from '../ui/Dialog'
@@ -22,7 +22,7 @@ function Users() {
   const users = useApi(['users'], api.users)
   const { act, busy } = useAction()
   const form = useForm(BLANK, (v) => ({
-    username: /^[a-z0-9._-]{3,60}$/.test(v.username) ? undefined : 'Use 3 or more lowercase letters, digits, dots or dashes',
+    username: username(v.username),
     full_name: text(v.full_name),
     password: text(v.password, 10, 200),
   }))

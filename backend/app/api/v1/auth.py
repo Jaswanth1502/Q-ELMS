@@ -4,11 +4,22 @@ from fastapi import APIRouter
 from sqlalchemy import func, select
 
 from app.api.deps import Admin, CurrentUser, Db
-from app.core.errors import Conflict, NotFound, Unauthorised
+from app.core.config import get_settings
+from app.core.errors import Conflict, Forbidden, NotFound, TooManyRequests, Unauthorised
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models import AuditLog, Role, User
 from app.models.enums import RoleName
-from app.schemas import AuditOut, LoginIn, Page, TokenOut, UserCreate, UserOut, UserUpdate
+from app.schemas import (
+    AuditOut,
+    LoginIn,
+    Page,
+    SignUpIn,
+    SignUpStatus,
+    TokenOut,
+    UserCreate,
+    UserOut,
+    UserUpdate,
+)
 from app.services import audit
 
 router = APIRouter(tags=["Authentication"])
@@ -37,6 +48,31 @@ def login(body: LoginIn, db: Db):
     return {"access_token": create_access_token(user.id), "user": UserOut.model_validate(user)}
 
 
+@router.get("/auth/signup", response_model=SignUpStatus)
+def signup_status():
+    """Whether visitors may create their own account on this installation."""
+    return {"enabled": get_settings().allow_signup}
+
+
+@router.post("/auth/signup", response_model=TokenOut, status_code=201)
+def signup(body: SignUpIn, db: Db):
+    """Create a viewer account and sign in. An administrator can grant another role later."""
+    settings = get_settings()
+    if not settings.allow_signup:
+        raise Forbidden("Sign-up is switched off. Ask an administrator for an account.")
+    # One limit for everybody keeps a script from filling the database with accounts.
+    recent = select(func.count()).where(
+        AuditLog.action == "user.signup", AuditLog.created_at > datetime.now(UTC) - timedelta(hours=1)
+    )
+    if db.scalar(recent) >= settings.signups_per_hour:
+        raise TooManyRequests("Too many new accounts were created recently. Try again later.")
+    user = _create(db, body, RoleName.VIEWER)
+    user.last_login_at = datetime.now(UTC)
+    audit.record(db, user.id, "user.signup", "user", user.id)
+    db.commit()
+    return {"access_token": create_access_token(user.id), "user": UserOut.model_validate(user)}
+
+
 @router.get("/auth/me", response_model=UserOut)
 def me(user: CurrentUser):
     return user
@@ -51,14 +87,19 @@ def _role(db, name: RoleName) -> Role:
     return db.scalars(select(Role).where(Role.name == name)).one()
 
 
-@router.post("/users", response_model=UserOut, status_code=201)
-def create_user(body: UserCreate, db: Db, admin: Admin):
+def _create(db, body: SignUpIn, role: RoleName) -> User:
     if db.scalar(select(User.id).where(User.username == body.username)):
         raise Conflict("This username is already in use.")
-    user = User(username=body.username, full_name=body.full_name, role=_role(db, body.role),
+    user = User(username=body.username, full_name=body.full_name, role=_role(db, role),
                 password_hash=hash_password(body.password), is_active=True)  # fmt: skip
     db.add(user)
     db.flush()
+    return user
+
+
+@router.post("/users", response_model=UserOut, status_code=201)
+def create_user(body: UserCreate, db: Db, admin: Admin):
+    user = _create(db, body, body.role)
     audit.record(db, admin.id, "user.create", "user", user.id, username=user.username, role=body.role.value)
     db.commit()
     return user

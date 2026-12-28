@@ -1,6 +1,6 @@
 import { LogOut, Menu, Users } from 'lucide-react'
 import { Suspense, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../state/auth'
 import { useScenario } from '../../state/scenario'
 import { title } from '../../utils/format'
@@ -12,6 +12,7 @@ import { Sidebar } from './Sidebar'
 function Header({ onMenu }) {
   const { user, logout, isAdmin } = useAuth()
   const { scenarios, scenario, select } = useScenario()
+  const navigate = useNavigate()
   const [drawer, setDrawer] = useState(false)
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-header px-4">
@@ -28,7 +29,7 @@ function Header({ onMenu }) {
         <p className="font-medium">{user.full_name}</p>
         <p className="text-[12px] text-muted">{title(user.role)}</p>
       </div>
-      <IconButton icon={LogOut} label="Sign out" onClick={logout} />
+      <IconButton icon={LogOut} label="Sign out" onClick={() => { navigate('/'); logout() }} />
       {drawer && <AccessDrawer onClose={() => setDrawer(false)} />}
     </header>
   )

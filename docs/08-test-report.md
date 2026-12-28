@@ -15,13 +15,16 @@ Run on 2026-12-28 with Python 3.13, Node 22 and PostgreSQL 16 with PostGIS 3.4 (
 | Jobs, results and exports | `backend/tests/test_journey.py` | Three solvers compared on one instance; snapshots; cancellation; recovery after a dead worker; two workers never take the same run; all report formats |
 | Datasets | `backend/tests/test_scripts.py` | Committed CSV files are reproducible and importable |
 | Frontend | `frontend/src/test/` | Shared components, request states, forms, roles, pages |
-| Complete journey | `frontend/e2e/` | Real browser against the Docker stack: new scenario to downloaded reports, infeasible case, viewer, administrator, phone width |
+| Complete journey | `frontend/e2e/` | Real browser against the Docker stack: sign-up from the home page, new scenario to downloaded reports, infeasible case, viewer, administrator, phone width |
 
 | Suite | Passed | Failed |
 |---|---|---|
-| Backend (Pytest) | 161 | 0 |
-| Frontend (Vitest) | 20 | 0 |
-| Browser (Playwright) | 6 | 0 |
+| Backend (Pytest) | 162 | 0 |
+| Frontend (Vitest) | 22 | 0 |
+| Browser (Playwright) | 7 | 0 |
+
+The browser tests ran against the Docker stack, except after the home page was added: that last run used the
+development servers.
 
 ESLint, Ruff and `alembic check` report nothing. `npm audit` and `pip-audit` found no known vulnerabilities
 in the direct Python and all npm dependencies.

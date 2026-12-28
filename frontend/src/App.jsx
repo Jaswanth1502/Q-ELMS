@@ -1,11 +1,13 @@
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import { Skeleton } from './components/ui/Feedback'
-import Login from './pages/Login'
 import { useAuth } from './state/auth'
 import { ScenarioProvider } from './state/ScenarioProvider'
 
+const Home = lazy(() => import('./pages/Home'))
+const Login = lazy(() => import('./pages/Login'))
+const SignUp = lazy(() => import('./pages/SignUp'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Scenarios = lazy(() => import('./pages/Scenarios'))
 const Datasets = lazy(() => import('./pages/Datasets'))
@@ -17,12 +19,25 @@ const Results = lazy(() => import('./pages/Results'))
 const Reports = lazy(() => import('./pages/Reports'))
 
 export default function App() {
-  const { user, checking } = useAuth()
+  const { user, checking, expired } = useAuth()
   if (checking) return <Skeleton className="p-10" />
-  if (!user) return <Login />
+  if (!user) {
+    return (
+      <Suspense fallback={<Skeleton className="p-10" />}>
+        <Routes>
+          <Route index element={expired ? <Login /> : <Home />} />
+          <Route path="home" element={<Home />} />
+          <Route path="signup" element={<SignUp />} />
+          {/* A link into the application asks for a sign-in and then opens the wanted page. */}
+          <Route path="*" element={<Login />} />
+        </Routes>
+      </Suspense>
+    )
+  }
   return (
     <ScenarioProvider>
       <Routes>
+        <Route path="home" element={<Suspense fallback={<Skeleton className="p-10" />}><Home /></Suspense>} />
         <Route element={<AppLayout />}>
           <Route index element={<Dashboard />} />
           <Route path="scenarios" element={<Scenarios />} />

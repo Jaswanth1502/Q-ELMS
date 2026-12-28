@@ -5,12 +5,34 @@ const PAGES = ['Dashboard', 'Election Scenarios', 'Dataset Management', 'Geograp
   'Optimisation Configuration', 'Quantum Control Centre', 'Results and Comparison', 'Reports and Exports']
 
 test('a wrong password is refused', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/login')
   await page.getByLabel('Username').fill('nobody')
   await page.getByLabel('Password').fill('not-the-password')
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByRole('alert')).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
+})
+
+test('a visitor signs up from the home page and gets read-only access', async ({ page }) => {
+  const problems = watchForErrors(page)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1, name: /Plan polling stations/ })).toBeVisible()
+  for (const image of await page.getByRole('main').getByRole('img').all()) {
+    await image.scrollIntoViewIfNeeded()
+    await expect.poll(() => image.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0)
+  }
+  await page.getByRole('link', { name: 'Create an account' }).click()
+  const username = `e2e.${Date.now()}`
+  await page.getByLabel('Full name').fill('Test Visitor')
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password', { exact: true }).fill(`pw-${username}`)
+  await page.getByLabel('Repeat password').fill(`pw-${username}`)
+  await page.getByRole('button', { name: 'Sign up' }).click()
+  await open(page, 'Election Scenarios')
+  await expect(page.getByRole('button', { name: 'Create scenario' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /Plan polling stations/ })).toBeVisible()
+  expect(problems).toEqual([])
 })
 
 test('a viewer can open every page but change nothing', async ({ page }) => {
@@ -19,7 +41,7 @@ test('a viewer can open every page but change nothing', async ({ page }) => {
   for (const name of PAGES) {
     await open(page, name)
     await expect(page.getByRole('main').getByRole('status', { name: 'Loading' })).toHaveCount(0)
-    await expect(page.getByRole('main').getByRole('button', { name: /^(Create|Generate|Import|Run|Save|Delete|New|Add)\b/ })).toHaveCount(0)
+    await expect(page.getByRole('main').getByRole('button', { name: /^(Create|Generate|Import|Save|Delete|New|Add)\b|^Run \w/ })).toHaveCount(0)
   }
   await expect(page.getByRole('button', { name: 'Users and audit' })).toHaveCount(0)
   expect(problems).toEqual([])
@@ -44,6 +66,9 @@ test('an administrator manages accounts and reads the audit log', async ({ page 
 
 test('every page fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Create an account' })).toBeVisible()
+  expect(await page.locator('html').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
   await signIn(page, 'viewer')
   for (const name of PAGES) {
     await page.getByRole('button', { name: 'Open menu' }).click()

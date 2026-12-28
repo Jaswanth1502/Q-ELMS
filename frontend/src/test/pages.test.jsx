@@ -35,10 +35,44 @@ beforeEach(() => {
   api.precheck.mockResolvedValue(precheck)
 })
 
+const renderApp = (path) => render(
+  <MemoryRouter initialEntries={[path]}><NotificationProvider><AuthProvider><App /></AuthProvider></NotificationProvider></MemoryRouter>,
+)
+
+test('visitors start on the home page and can create an account', async () => {
+  api.signupStatus.mockResolvedValue({ enabled: true })
+  renderApp('/')
+  expect(await screen.findByRole('heading', { level: 1, name: /Plan polling stations/ })).toBeInTheDocument()
+  expect(api.scenarios).not.toHaveBeenCalled()
+  await userEvent.click(screen.getByRole('link', { name: 'Create an account' }))
+  await userEvent.type(await screen.findByLabelText('Full name'), 'New Person')
+  await userEvent.type(screen.getByLabelText('Username'), 'new.person')
+  await userEvent.type(screen.getByLabelText('Password'), 'long-enough-1')
+  await userEvent.type(screen.getByLabelText('Repeat password'), 'different')
+  await userEvent.click(screen.getByRole('button', { name: 'Sign up' }))
+  expect(screen.getByLabelText('Repeat password')).toBeInvalid()
+  expect(api.signup).not.toHaveBeenCalled()
+  await userEvent.clear(screen.getByLabelText('Repeat password'))
+  await userEvent.type(screen.getByLabelText('Repeat password'), 'long-enough-1')
+  api.signup.mockResolvedValue({ access_token: 't', user: { id: 2, full_name: 'New Person', role: 'viewer' } })
+  api.scenarios.mockResolvedValue([])
+  await userEvent.click(screen.getByRole('button', { name: 'Sign up' }))
+  expect(api.signup).toHaveBeenCalledWith({ full_name: 'New Person', username: 'new.person', password: 'long-enough-1' })
+  expect(await screen.findByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
+})
+
+test('the sign-up page says when sign-up is switched off', async () => {
+  api.signupStatus.mockResolvedValue({ enabled: false })
+  renderApp('/signup')
+  expect(await screen.findByText('Sign-up is switched off')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Sign up' })).not.toBeInTheDocument()
+})
+
 test('signing in shows a failure, then the application', async () => {
   api.login.mockRejectedValueOnce(new Error('The username or password is not correct.'))
-  render(<MemoryRouter><NotificationProvider><AuthProvider><App /></AuthProvider></NotificationProvider></MemoryRouter>)
-  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+  renderApp('/login')
+  await userEvent.click(await screen.findByRole('button', { name: 'Sign in' }))
   expect(screen.getByLabelText('Username')).toBeInvalid()
   expect(api.login).not.toHaveBeenCalled()
   await userEvent.type(screen.getByLabelText('Username'), 'planner')

@@ -4,7 +4,7 @@ import { expect } from '@playwright/test'
 export async function signIn(page, role) {
   const password = process.env[`SEED_${role.toUpperCase()}_PASSWORD`]
   if (!password) throw new Error(`Set SEED_${role.toUpperCase()}_PASSWORD to the seeded password`)
-  await page.goto('/')
+  await page.goto('/login')
   await page.getByLabel('Username').fill(role)
   await page.getByLabel('Password').fill(password)
   await page.getByRole('button', { name: 'Sign in' }).click()

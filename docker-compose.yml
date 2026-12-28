@@ -5,6 +5,7 @@ x-backend: &backend
     DATABASE_URL: postgresql+psycopg://qelms:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/qelms
     JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
     CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+    ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
     MAX_QUBITS: ${MAX_QUBITS:-20}
 
 services:

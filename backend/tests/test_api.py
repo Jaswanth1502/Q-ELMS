@@ -2,6 +2,7 @@
 
 import pytest
 
+from app.core.config import get_settings
 from app.models import District, Election
 from tests.conftest import Api
 
@@ -36,10 +37,34 @@ def test_login_failure_lockout_and_token_checks(client):
     assert client.get("/api/v1/scenarios", headers={"Authorization": "Bearer junk"}).status_code == 401
 
 
-def test_every_route_except_login_and_health_needs_a_token(client):
+def test_signup_creates_a_viewer_and_cannot_grant_a_role(client, monkeypatch):
+    def signup(username="new.person", **extra):
+        body = {"username": username, "full_name": "New Person", "password": "long-enough-1", **extra}
+        return client.post("/api/v1/auth/signup", json=body)
+
+    assert client.get("/api/v1/auth/signup").json() == {"enabled": True}
+    assert signup(password="short").status_code == 422
+    assert signup("Bad Name").status_code == 422
+    assert signup(role="admin").status_code == 422
+    created = signup()
+    assert created.status_code == 201 and created.json()["user"]["role"] == "viewer"
+    headers = {"Authorization": f"Bearer {created.json()['access_token']}"}
+    assert client.get("/api/v1/scenarios", headers=headers).status_code == 200
+    assert client.get("/api/v1/users", headers=headers).status_code == 403
+    assert client.post("/api/v1/scenarios", json={}, headers=headers).status_code == 403
+    assert signup().status_code == 409
+
+    monkeypatch.setattr(get_settings(), "signups_per_hour", 1)
+    assert signup("second.person").status_code == 429
+    monkeypatch.setattr(get_settings(), "allow_signup", False)
+    assert client.get("/api/v1/auth/signup").json() == {"enabled": False}
+    assert signup("third.person").status_code == 403
+
+
+def test_every_route_except_the_public_ones_needs_a_token(client):
     for path, methods in client.app.openapi()["paths"].items():
         for method in methods:
-            if path in ("/api/v1/auth/login", "/api/v1/health"):
+            if path in ("/api/v1/auth/login", "/api/v1/auth/signup", "/api/v1/health"):
                 continue
             url = path.replace("{kind}", "zones" if "datasets" in path else "staff").replace(
                 "{file_format}", "pdf"

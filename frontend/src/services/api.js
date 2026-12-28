@@ -20,6 +20,8 @@ async function download(method, url) {
 
 export const api = {
   login: (body) => post('/auth/login', body),
+  signupStatus: () => get('/auth/signup'),
+  signup: (body) => post('/auth/signup', body),
   me: () => get('/auth/me'),
   users: () => get('/users'),
   createUser: (body) => post('/users', body),

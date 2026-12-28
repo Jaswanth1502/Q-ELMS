@@ -178,7 +178,7 @@ This file was written at the end from the commit history and the recorded test r
 | **Files created** | `backend/scripts/`: api_latency.py; `docs/`: 08-test-report.md |
 | **Files modified** | `frontend/`: nginx.conf; `docs/`: 06-benchmark-results.md; `docs/results/`: benchmark.jsonl |
 | **Commands executed** | `pytest`, `npm test`, `npm run e2e`, `python scripts/api_latency.py`, `pg_dump`, `pg_restore` |
-| **Tests executed** | 161 backend, 20 frontend and 6 browser tests; `npm audit`, `pip-audit` |
+| **Tests executed** | 162 backend, 20 frontend and 6 browser tests; `npm audit`, `pip-audit` |
 | **Test results** | All passed; no known vulnerabilities |
 | **Outstanding issues** | One deprecation warning from a test dependency. No load test beyond 10 parallel requests |
 | **Next milestone** | Stage 12 |
@@ -195,4 +195,18 @@ This file was written at the end from the commit history and the recorded test r
 | **Tests executed** | `tests/test_scripts.py`: committed datasets are reproducible and importable |
 | **Test results** | Passed |
 | **Outstanding issues** | See the list at the top |
+| **Next milestone** | User review |
+
+## Addition: Home page and sign-up
+
+| | |
+|---|---|
+| **Current status** | Complete |
+| **Completed tasks** | Public home page with an original illustration and real screenshots, new sign-in page, sign-up with a read-only role, hourly limit and a switch to turn it off |
+| **Files created** | `frontend/src/pages/`: Home.jsx, SignUp.jsx; `frontend/src/components/layout/`: AccountPage.jsx; `frontend/src/hooks/`: useSubmit.js; `frontend/public/home/`: polling-day.svg and four screenshots |
+| **Files modified** | Backend: auth routes, schemas, settings, errors. Frontend: App, Login, AuthProvider, API client, header, sidebar. Tests, Compose file, documentation |
+| **Commands executed** | `pytest`, `npm run lint`, `npm test`, `npm run build`, `npm run e2e` |
+| **Tests executed** | 162 backend, 22 frontend and 7 browser tests |
+| **Test results** | All passed; the browser tests ran on the development servers |
+| **Outstanding issues** | No email check and no password reset by the user; an administrator resets passwords |
 | **Next milestone** | User review |

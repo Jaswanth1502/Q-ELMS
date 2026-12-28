@@ -59,11 +59,20 @@ class TokenOut(Output):
     user: UserOut
 
 
-class UserCreate(Input):
+class SignUpIn(Input):
+    """Has no role on purpose: people who sign up themselves always start as viewers."""
+
     username: Annotated[str, StringConstraints(pattern=r"^[a-z0-9._-]{3,60}$")]
     full_name: Name
     password: Password
+
+
+class UserCreate(SignUpIn):
     role: RoleName
+
+
+class SignUpStatus(Output):
+    enabled: bool
 
 
 class UserUpdate(Input):

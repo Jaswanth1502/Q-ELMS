@@ -70,6 +70,68 @@
     }
    }
   },
+  "/api/v1/auth/signup": {
+   "get": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "Signup Status",
+    "description": "Whether visitors may create their own account on this installation.",
+    "operationId": "signup_status_api_v1_auth_signup_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignUpStatus"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "Signup",
+    "description": "Create a viewer account and sign in. An administrator can grant another role later.",
+    "operationId": "signup_api_v1_auth_signup_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignUpIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/auth/me": {
    "get": {
     "tags": [
@@ -4797,6 +4859,49 @@
     "additionalProperties": false,
     "type": "object",
     "title": "ScenarioUpdate"
+   },
+   "SignUpIn": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "pattern": "^[a-z0-9._-]{3,60}$",
+      "title": "Username"
+     },
+     "full_name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Full Name"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 10,
+      "title": "Password"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "username",
+     "full_name",
+     "password"
+    ],
+    "title": "SignUpIn",
+    "description": "Has no role on purpose: people who sign up themselves always start as viewers."
+   },
+   "SignUpStatus": {
+    "properties": {
+     "enabled": {
+      "type": "boolean",
+      "title": "Enabled"
+     }
+    },
+    "type": "object",
+    "required": [
+     "enabled"
+    ],
+    "title": "SignUpStatus"
    },
    "SolverType": {
     "type": "string",

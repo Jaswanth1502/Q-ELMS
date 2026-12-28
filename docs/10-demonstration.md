@@ -1,6 +1,6 @@
 # Demonstration workflow
 
-About ten minutes. Sign in as `planner`. `npm run e2e` performs the same steps automatically.
+About ten minutes. The home page at `/` explains the application to visitors. Sign in as `planner`. `npm run e2e` performs the same steps automatically.
 
 1. **Election Scenarios.** Create a scenario, for example "Pilot", for the seeded election and the district
    "Kaveri Central (synthetic)". It becomes the selected scenario in the header.
@@ -31,6 +31,8 @@ Two more things worth showing:
 
 ## Screenshots
 
+* [Home page](screenshots/0-home.png)
+* [Sign-up page](screenshots/0-signup.png)
 * [Dashboard](screenshots/1-dashboard.png)
 * [Election Scenarios](screenshots/2-scenarios.png)
 * [Dataset Management](screenshots/3-datasets.png)

@@ -24,7 +24,8 @@ docker compose up --build -d
 docker compose logs setup # shows the generated passwords if you left them blank
 ```
 
-Open <http://localhost:8080> and sign in as `planner`, `admin` or `viewer`. The database is migrated and
+Open <http://localhost:8080>. The home page describes the application and leads to sign-in and sign-up.
+Sign in as `planner`, `admin` or `viewer`, or sign up for a read-only account. The database is migrated and
 filled with three synthetic scenarios on the first start. `docker compose down` stops the application;
 adding `-v` also deletes its data.
 

@@ -18,26 +18,26 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  const value = useMemo(
-    () => ({
+  const value = useMemo(() => {
+    const enter = (response) => {
+      session.save(response.access_token)
+      setExpired(false)
+      setUser(response.user)
+    }
+    return {
       user,
       checking,
       expired,
       canEdit: user?.role === 'admin' || user?.role === 'planner',
       isAdmin: user?.role === 'admin',
-      login: async (username, password) => {
-        const response = await api.login({ username, password })
-        session.save(response.access_token)
-        setExpired(false)
-        setUser(response.user)
-      },
+      login: async (username, password) => enter(await api.login({ username, password })),
+      signup: async (account) => enter(await api.signup(account)),
       logout: () => {
         session.clear()
         setExpired(false)
         setUser(null)
       },
-    }),
-    [user, checking, expired],
-  )
+    }
+  }, [user, checking, expired])
   return <AuthContext value={value}>{children}</AuthContext>
 }
