@@ -96,7 +96,7 @@
      "Authentication"
     ],
     "summary": "Signup",
-    "description": "Create a viewer account and sign in. A higher requested role waits for an administrator.",
+    "description": "Create a viewer account and sign in. Only administrators add planners and administrators.",
     "operationId": "signup_api_v1_auth_signup_post",
     "requestBody": {
      "content": {
@@ -4889,10 +4889,6 @@
       "maxLength": 200,
       "minLength": 10,
       "title": "Password"
-     },
-     "requested_role": {
-      "$ref": "#/components/schemas/RoleName",
-      "default": "viewer"
      }
     },
     "additionalProperties": false,
@@ -4903,7 +4899,7 @@
      "password"
     ],
     "title": "SignUpIn",
-    "description": "People who sign up always start as viewers. A higher role is only a request to the administrators."
+    "description": "Has no role on purpose: people who sign up are viewers."
    },
    "SignUpStatus": {
     "properties": {

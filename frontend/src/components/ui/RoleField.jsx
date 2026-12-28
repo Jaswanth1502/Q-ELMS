@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { ROLES } from '../../utils/roles'
 
 /** The three roles as tiles. They are radio buttons, so arrow keys and screen readers work. */
-export function RoleField({ label, value, onChange, error, note }) {
+export function RoleField({ label, value, onChange, error }) {
   const id = useId()
   const chosen = ROLES.find((r) => r.key === value)
   return (
@@ -18,7 +18,7 @@ export function RoleField({ label, value, onChange, error, note }) {
         ))}
       </div>
       <p id={`${id}-note`} className={`mt-1 text-[12px] ${error ? 'font-medium' : 'text-muted'}`}>
-        {error ? `⚠ ${error}` : <>{chosen?.text} {chosen && note?.(chosen)}</>}
+        {error ? `⚠ ${error}` : chosen?.text}
       </p>
     </fieldset>
   )

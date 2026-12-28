@@ -15,7 +15,7 @@ export default function Login() {
   const { send, failure, busy } = useSubmit((v) => login(v))
   return (
     <AccountPage title="Sign in" description="Choose your role, then enter your account."
-      footer={<>No account yet? <Link to="/signup" className="font-medium text-primary hover:underline">Sign up</Link></>}>
+      footer={<>No account yet? <Link to="/signup" className="font-medium text-primary hover:underline">Create a viewer account</Link></>}>
       <form onSubmit={form.submit(send)} noValidate className="flex flex-col gap-4">
         {failure ? <div role="alert"><Notice tone="warning">{failure}</Notice></div> : expired && <Notice>Your session has ended. Sign in again.</Notice>}
         <RoleField label="Role" value={form.values.role} error={form.errors.role} onChange={(v) => form.set('role', v)} />

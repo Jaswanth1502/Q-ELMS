@@ -63,7 +63,7 @@ const TOPICS = {
   access: ['Access', () => (
     <>
       <List>{ROLES.map(({ key, label, text, icon: Icon }) => <Item key={key} title={label} text={text} marker={<Icon size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden />} />)}</List>
-      <p className="mt-4 border-t border-line pt-3 text-muted">New accounts start as viewers until an administrator approves a higher role. All election data is synthetic. This is not an official election service.</p>
+      <p className="mt-4 border-t border-line pt-3 text-muted">Visitors can create a viewer account. Administrators add planners and other administrators. All election data is synthetic. This is not an official election service.</p>
     </>
   )],
 }

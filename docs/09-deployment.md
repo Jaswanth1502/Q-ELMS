@@ -18,7 +18,7 @@ Copy `.env.example` to `.env`, restrict it with `chmod 600 .env`, and set:
 | `JWT_SECRET` | `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Changing it signs everybody out |
 | `SEED_*_PASSWORD` | First passwords of the three accounts. If blank, random ones are printed once in the `setup` log |
 | `CORS_ORIGINS` | The public address, for example `https://qelms.example.org` |
-| `ALLOW_SIGNUP` | `true` lets visitors create accounts, which are read-only until an administrator approves a higher role. Use `false` if only administrators may add people |
+| `ALLOW_SIGNUP` | `true` lets visitors create read-only viewer accounts. Use `false` if only administrators may add people |
 | `MAX_QUBITS` | Ceiling that no configuration can exceed. 20 is a safe default, 24 the maximum |
 | `WEB_PORT` | `127.0.0.1:8080` keeps the port private to the server, behind the TLS proxy |
 
@@ -58,8 +58,8 @@ A run whose worker dies is put back in the queue after 90 seconds and marked fai
   message reveals that the account exists.
 * Access tokens last 8 hours and are kept in the browser. Disabling an account takes effect at once. A
   password reset does not end sessions that are already open; change `JWT_SECRET` to end all of them.
-* People who sign up start with the viewer role: they can read all scenarios and export reports. They can ask for
-  the planner or administrator role, which an administrator approves or declines under **Users and audit**. The server accepts at
+* People who sign up get the viewer role: they can read all scenarios and export reports. An administrator adds
+  planners and administrators under **Users and audit**. The server accepts at
   most 20 sign-ups per hour in total (`SIGNUPS_PER_HOUR` when run without Docker). Email addresses are neither
   asked for nor checked. Set `ALLOW_SIGNUP=false` before real data is entered.
 * There is no per-address request limit. Add one in the TLS proxy for `/api/v1/auth/login`.

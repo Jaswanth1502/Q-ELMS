@@ -63,7 +63,7 @@ def signup_status():
 
 @router.post("/auth/signup", response_model=TokenOut, status_code=201)
 def signup(body: SignUpIn, db: Db):
-    """Create a viewer account and sign in. A higher requested role waits for an administrator."""
+    """Create a viewer account and sign in. Only administrators add planners and administrators."""
     settings = get_settings()
     if not settings.allow_signup:
         raise Forbidden("Sign-up is switched off. Ask an administrator for an account.")
@@ -74,10 +74,8 @@ def signup(body: SignUpIn, db: Db):
     if db.scalar(recent) >= settings.signups_per_hour:
         raise TooManyRequests("Too many new accounts were created recently. Try again later.")
     user = _create(db, body, RoleName.VIEWER)
-    if body.requested_role != RoleName.VIEWER:
-        user.requested_role = body.requested_role
     user.last_login_at = datetime.now(UTC)
-    audit.record(db, user.id, "user.signup", "user", user.id, requested_role=body.requested_role.value)
+    audit.record(db, user.id, "user.signup", "user", user.id)
     db.commit()
     return {"access_token": create_access_token(user.id), "user": UserOut.model_validate(user)}
 
