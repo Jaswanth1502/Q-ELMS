@@ -230,3 +230,10 @@ This file was written at the end from the commit history and the recorded test r
 The role choice was removed from the sign-up page and its API, at the user's request. Administrators add planners
 and administrators under **Users and audit**. Requests made before this change are kept and can still be approved
 or declined there. The sign-in page keeps the three roles.
+
+### Change: full-colour street map
+
+The street map is no longer greyed and is drawn at whole zoom steps, so it is sharp. The map has buttons for
+returning to the district and for its layers, and it stays over India. Checked with stand-in images: the application
+asks OpenStreetMap for the right addresses with the header it needs, and the security policy lets the images in.
+Real street images still have to be seen on a computer that can reach OpenStreetMap.

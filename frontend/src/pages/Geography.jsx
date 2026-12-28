@@ -37,7 +37,6 @@ export default function Geography() {
   const { scenario } = useScenario()
   const [radius, setRadius] = useState(5)
   const [accessible, setAccessible] = useState(false)
-  const [layers, setLayers] = useState({ zones: true, candidates: true, plan: true })
   const [runId, setRunId] = useState(null)
   const [tab, setTab] = useState('coverage')
   const settled = useDeferredValue(radius)
@@ -59,8 +58,7 @@ export default function Geography() {
   const failed = [district, zones, candidates].find((r) => r.error && !r.data)
   const current = shown?.dataset_id === dataset ? shown : null
   const uncovered = new Set((current?.zones ?? []).filter((z) => !z.candidates_in_range).map((z) => z.zone_id))
-  const drawn = layers.plan ? allocation.data : null
-  const toggle = (name) => (value) => setLayers({ ...layers, [name]: value })
+  const drawn = allocation.data
 
   return (
     <>
@@ -75,7 +73,7 @@ export default function Geography() {
         <Card padded={false} title="District map" className="xl:col-span-3" note={drawn && plan ? `Plan of run ${plan.id}, ${SOLVERS[plan.solver_type].label}` : 'Dataset locations'}>
           {failed ? <ErrorState error={failed.error} onRetry={failed.reload} /> : !(district.data && zones.data && candidates.data) ? <Skeleton rows={9} className="p-4" /> : (
             <MapPanel height={540} boundary={district.data.boundary} uncovered={uncovered}
-              zones={layers.zones ? zones.data : []} candidates={layers.candidates ? candidates.data : []}
+              zones={zones.data} candidates={candidates.data}
               stations={drawn?.stations} assignments={drawn?.assignments} />
           )}
         </Card>
@@ -86,16 +84,13 @@ export default function Geography() {
               <CheckField label="Accessible sites only" checked={accessible} onChange={setAccessible} />
             </div>
           </Card>
-          <Card title="Layers">
+          <Card title="Station plan">
             <div className="flex flex-col gap-3">
-              <CheckField label="Demand zones" checked={layers.zones} onChange={toggle('zones')} />
-              <CheckField label="Candidate sites" checked={layers.candidates} onChange={toggle('candidates')} />
-              <CheckField label="Station plan" checked={layers.plan} disabled={!plan} onChange={toggle('plan')} />
               {plan ? (
                 <SelectField label="Plan" value={plan.id} onChange={(v) => setRunId(Number(v))}
                   options={plans.map((r) => [r.id, `Run ${r.id}, ${r.solver_type}${r.scope === 'subproblem' ? ' (part)' : ''}`])} />
               ) : <p className="text-[13px] text-muted">No feasible plan exists for this dataset yet.</p>}
-              {plan?.scope === 'subproblem' && layers.plan && <Notice tone="warning">This run solved only part of the district.</Notice>}
+              {plan?.scope === 'subproblem' && <Notice tone="warning">This run solved only part of the district.</Notice>}
             </div>
           </Card>
           {drawn && plan && (

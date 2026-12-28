@@ -68,3 +68,5 @@ A run whose worker dies is put back in the queue after 90 seconds and marked fai
 * Heavy use of the background map must respect the
   [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/); the address is in
   `frontend/src/components/map/MapPanel.jsx` and in the content security policy in `frontend/nginx.conf`.
+  OpenStreetMap recognises the application by its `Referer` header, so keep the referrer policy in that file.
+* The map cannot be moved away from India. The limits are `INDIA` in the same map file.
