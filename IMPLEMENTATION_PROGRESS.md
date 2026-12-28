@@ -8,7 +8,7 @@ and adjust `frontend/src/styles/tokens.css` and the shared components where they
 **Outstanding issues**
 
 1. The mockup and the Nagare screenshot were not supplied, so the design follows the written rules only.
-2. The background map was not seen with real tiles, because the build environment blocks OpenStreetMap.
+2. The street map needs internet access to OpenStreetMap. It was checked with the real service on 28 December 2026.
 3. The quantum part is simulated and shows no advantage over CP-SAT. See `docs/06-benchmark-results.md`.
 4. QAOA with slack qubits performs about as well as random guessing. See `docs/05-mathematical-model.md`.
 5. The repository started empty. `main` was created from the finished work with the user's approval on 28 December 2026.
@@ -234,6 +234,5 @@ or declined there. The sign-in page keeps the three roles.
 ### Change: full-colour street map
 
 The street map is no longer greyed and is drawn at whole zoom steps, so it is sharp. The map has buttons for
-returning to the district and for its layers, and it stays over India. Checked with stand-in images: the application
-asks OpenStreetMap for the right addresses with the header it needs, and the security policy lets the images in.
-Real street images still have to be seen on a computer that can reach OpenStreetMap.
+returning to the district and for its layers, and it stays over India. Checked on the Docker stack
+with the real OpenStreetMap service, on desktop and phone widths.

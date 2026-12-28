@@ -52,7 +52,6 @@ database without errors.
 ## Not tested
 
 * Quantum hardware. All circuits were simulated without noise.
-* The background map with real tiles: the test environment blocks OpenStreetMap.
 * Browsers other than Chromium.
 * Load beyond 10 parallel requests, and districts above 80 zones.
 * A deployment behind a TLS proxy. The configuration in the deployment guide is an example.
