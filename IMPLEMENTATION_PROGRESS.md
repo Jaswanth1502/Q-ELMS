@@ -243,3 +243,9 @@ The *Andhra Pradesh* tab under **Geographical Analysis** shows 31,173 published 
 13,088 voter zones and 76 stand-ins. A click on a dot opens its details. Planners can turn a constituency into a
 scenario. Positions are those of 2017 and exist for 146 of 175 constituencies; voter numbers for each zone are
 estimates. Sources and limits: `backend/app/data/README.md`.
+
+### Change: Andhra Pradesh comes first
+
+The Dashboard map and the Geographical Analysis page now open on the Andhra Pradesh stations and voter zones, and a
+scenario in a real district is selected before the synthetic samples. The plan of the chosen scenario is on the
+second tab of both. Checked by updating an installation of the first release, which receives the new data on start.

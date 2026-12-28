@@ -10,10 +10,10 @@ export const scenario = {
   election: { id: 1, name: 'General', polling_date: '2027-04-18' }, district: { id: 1, name: 'Test district', state: 'Test' },
 }
 
-export function renderPage(page, { role = 'planner', selected = scenario, path = '/' } = {}) {
+export function renderPage(page, { role = 'planner', selected = scenario } = {}) {
   const auth = { user: { id: 1, full_name: 'Test User', role }, canEdit: role !== 'viewer', isAdmin: role === 'admin' }
   const state = { scenarios: selected ? [selected] : [], scenario: selected, select: () => {}, reload: () => {} }
   return render(
-    <MemoryRouter initialEntries={[path]}><NotificationProvider><AuthContext value={auth}><ScenarioContext value={state}>{page}</ScenarioContext></AuthContext></NotificationProvider></MemoryRouter>,
+    <MemoryRouter><NotificationProvider><AuthContext value={auth}><ScenarioContext value={state}>{page}</ScenarioContext></AuthContext></NotificationProvider></MemoryRouter>,
   )
 }

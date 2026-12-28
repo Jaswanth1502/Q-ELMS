@@ -24,8 +24,8 @@ test('a planner opens a published station and plans its constituency', async ({ 
   const problems = watchForErrors(page)
   const name = `Real stations ${Date.now()}`
   await signIn(page, 'planner')
+  await expect(page.getByLabel('Scenario', { exact: true }).locator('option:checked')).toHaveText('Vijayawada Central, real stations')
   await open(page, 'Geographical Analysis')
-  await page.getByRole('tab', { name: 'Andhra Pradesh' }).click()
   const map = page.getByRole('region', { name: 'Map of Andhra Pradesh' })
   await expect(map).toBeVisible()
   await expect(page.getByLabel('Show', { exact: true }).locator('option')).toHaveCount(29)
@@ -53,5 +53,25 @@ test('a planner opens a published station and plans its constituency', async ({ 
   await page.getByRole('button', { name: `Delete ${name}` }).click()
   await page.getByRole('button', { name: 'Delete permanently' }).click()
   await expect(page.getByRole('cell', { name })).toHaveCount(0)
+  expect(problems).toEqual([])
+})
+
+test('the dashboard shows the published stations first', async ({ page }) => {
+  const problems = watchForErrors(page)
+  await signIn(page, 'viewer')
+  const map = page.getByRole('region', { name: 'Map of Andhra Pradesh' })
+  await map.scrollIntoViewIfNeeded()
+  // Dots are smaller than a pixel grid step until the map is closer.
+  for (let n = 0; n < 3; n += 1) {
+    await page.getByRole('button', { name: 'Zoom in' }).click()
+    await page.waitForTimeout(500)
+  }
+  await expect.poll(() => findDot(page, [22, 132, 199])).toBeTruthy()
+  await page.getByRole('tab', { name: 'Vijayawada Central, real stations' }).click()
+  await expect(page.getByRole('region', { name: 'District map' })).toBeVisible()
+  await page.getByRole('tab', { name: 'Andhra Pradesh' }).click()
+  await page.getByRole('link', { name: 'Open the map page' }).click()
+  await expect(page.getByRole('tab', { name: 'Andhra Pradesh' })).toHaveAttribute('aria-selected', 'true')
+  await expect(map).toBeVisible()
   expect(problems).toEqual([])
 })

@@ -127,7 +127,8 @@ def seed_states(db: Session) -> None:
     """Real districts and polling stations. Also added to installations that were seeded earlier."""
     for folder in states.load_all(db):
         print(f"Loaded polling stations: {folder}")
-        election = db.scalar(select(Election).where(Election.name == ELECTION))
+        # An older installation may have renamed or replaced the sample election.
+        election = db.scalar(select(Election).order_by(Election.name != ELECTION, Election.id).limit(1))
         if folder == "andhra_pradesh" and election:
             states.plan_constituency(
                 db, "Andhra Pradesh", 80, election.id, "Vijayawada Central, real stations"

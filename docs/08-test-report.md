@@ -20,8 +20,8 @@ Run on 2026-12-28 with Python 3.13, Node 22 and PostgreSQL 16 with PostGIS 3.4 (
 | Suite | Passed | Failed |
 |---|---|---|
 | Backend (Pytest) | 167 | 0 |
-| Frontend (Vitest) | 23 | 0 |
-| Browser (Playwright) | 8 | 0 |
+| Frontend (Vitest) | 24 | 0 |
+| Browser (Playwright) | 9 | 0 |
 
 The browser tests ran against the Docker stack.
 

@@ -73,6 +73,7 @@ test('a planner goes from a new scenario to a report', async ({ page }) => {
 
   await test.step('view the allocation on the map', async () => {
     await open(page, 'Geographical Analysis')
+    await page.getByRole('tab', { name: 'Scenario map' }).click()
     await expect(page.getByRole('heading', { name: 'Plan summary' })).toBeVisible()
     const shapes = page.locator('.leaflet-overlay-pane path')
     await expect(shapes).not.toHaveCount(0)
