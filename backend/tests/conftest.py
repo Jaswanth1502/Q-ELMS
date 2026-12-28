@@ -77,3 +77,70 @@ def make_scenario(db):
         return scenario
 
     return factory
+
+
+def _client(session_source):
+    from fastapi.testclient import TestClient
+
+    from app.core.db import get_db
+    from app.main import create_app
+
+    app = create_app()
+    app.dependency_overrides[get_db] = session_source
+    return TestClient(app, raise_server_exceptions=False)
+
+
+class Api:
+    """A signed-in HTTP client that checks status codes."""
+
+    def __init__(self, client, username):
+        self.client = client
+        response = client.post(
+            "/api/v1/auth/login", json={"username": username, "password": f"{username}-password"}
+        )
+        self.headers = {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+    def __call__(self, method, path, expect=200, **kwargs):
+        response = self.client.request(method, f"/api/v1{path}", headers=self.headers, **kwargs)
+        assert response.status_code == expect, (
+            f"{method} {path}: {response.status_code} {response.text[:500]}"
+        )
+        if response.content and response.headers["content-type"].startswith("application/json"):
+            return response.json()
+        return response
+
+
+@pytest.fixture
+def client(db):
+    def session():
+        try:
+            yield db
+        finally:
+            db.rollback()
+
+    return _client(session)
+
+
+@pytest.fixture
+def api(client):
+    return Api(client, "planner")
+
+
+@pytest.fixture
+def live(engine):
+    """A client on committed data, for tests that involve the worker's own sessions."""
+    from sqlalchemy import text
+
+    from app.core.db import get_db, new_session
+    from app.models import Base
+    from app.seed import seed_demo
+
+    tables = ", ".join(t.name for t in Base.metadata.sorted_tables)
+    with new_session() as session:
+        seed_users(session)
+        seed_demo(session)
+        session.commit()
+    yield Api(_client(get_db), "planner")
+    with new_session() as session:
+        session.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+        session.commit()

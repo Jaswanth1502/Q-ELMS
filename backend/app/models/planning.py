@@ -106,12 +106,6 @@ class ScenarioDataset(Base, TimestampMixin):
     validation_report: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
 
     scenario: Mapped[Scenario] = relationship(back_populates="datasets")
-    zones: Mapped[list["DemandZone"]] = relationship(
-        cascade="all, delete-orphan", passive_deletes=True, order_by="DemandZone.code"
-    )
-    candidates: Mapped[list["CandidateLocation"]] = relationship(
-        cascade="all, delete-orphan", passive_deletes=True, order_by="CandidateLocation.code"
-    )
 
 
 class DemandZone(Base, TimestampMixin):

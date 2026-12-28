@@ -22,9 +22,10 @@ Cost is relative to CP-SAT.
 
 ## Reading the results
 
-* **CP-SAT is better and faster in every case that needs a search.** There is no quantum advantage here, and none is claimed.
+* **CP-SAT was never beaten on cost** and was faster in every case that needed a circuit. There is no
+  quantum advantage here, and none is claimed.
 * Every hybrid plan was feasible. One (large) needed classical repair.
-* QAOA samples feasible states about 10 to 40 times as often as random guessing. On the 20 and 40-zone
+* QAOA samples feasible states about 6 to 40 times as often as random guessing. On the 20 and 40-zone
   instances this gives cheaper plans than the control.
 * On the 80-zone instance the control was slightly cheaper than QAOA. At this size the decomposition,
   not the sampler, limits quality.

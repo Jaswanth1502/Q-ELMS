@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.api.v1 import api_router
 from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.errors import register_error_handlers
@@ -39,6 +40,7 @@ def create_app() -> FastAPI:
         postgis = db.scalar(text("SELECT postgis_lib_version()"))
         return {"status": "ok", "database": "connected", "postgis": postgis}
 
+    app.include_router(api_router, prefix=API_PREFIX)
     return app
 
 
