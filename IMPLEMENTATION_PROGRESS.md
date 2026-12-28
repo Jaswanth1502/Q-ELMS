@@ -202,11 +202,11 @@ This file was written at the end from the commit history and the recorded test r
 | | |
 |---|---|
 | **Current status** | Complete |
-| **Completed tasks** | Public home page with an original illustration and real screenshots, new sign-in page, sign-up with a read-only role, hourly limit and a switch to turn it off |
-| **Files created** | `frontend/src/pages/`: Home.jsx, SignUp.jsx; `frontend/src/components/layout/`: AccountPage.jsx; `frontend/src/hooks/`: useSubmit.js; `frontend/public/home/`: polling-day.svg and four screenshots |
+| **Completed tasks** | Public single-screen home page with an original illustration; header links open the details, new sign-in page, sign-up with a read-only role, hourly limit and a switch to turn it off |
+| **Files created** | `frontend/src/pages/`: Home.jsx, SignUp.jsx; `frontend/src/components/layout/`: AccountPage.jsx; `frontend/src/hooks/`: useSubmit.js; `frontend/public/home/`: polling-day.svg |
 | **Files modified** | Backend: auth routes, schemas, settings, errors. Frontend: App, Login, AuthProvider, API client, header, sidebar. Tests, Compose file, documentation |
 | **Commands executed** | `pytest`, `npm run lint`, `npm test`, `npm run build`, `npm run e2e` |
 | **Tests executed** | 162 backend, 22 frontend and 7 browser tests |
-| **Test results** | All passed; the browser tests ran on the development servers |
+| **Test results** | All passed; the browser tests ran on the rebuilt Docker stack |
 | **Outstanding issues** | No email check and no password reset by the user; an administrator resets passwords |
 | **Next milestone** | User review |

@@ -23,8 +23,7 @@ Run on 2026-12-28 with Python 3.13, Node 22 and PostgreSQL 16 with PostGIS 3.4 (
 | Frontend (Vitest) | 22 | 0 |
 | Browser (Playwright) | 7 | 0 |
 
-The browser tests ran against the Docker stack, except after the home page was added: that last run used the
-development servers.
+The browser tests ran against the Docker stack.
 
 ESLint, Ruff and `alembic check` report nothing. `npm audit` and `pip-audit` found no known vulnerabilities
 in the direct Python and all npm dependencies.

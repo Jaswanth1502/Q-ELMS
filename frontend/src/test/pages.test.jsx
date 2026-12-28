@@ -44,6 +44,11 @@ test('visitors start on the home page and can create an account', async () => {
   renderApp('/')
   expect(await screen.findByRole('heading', { level: 1, name: /Plan polling stations/ })).toBeInTheDocument()
   expect(api.scenarios).not.toHaveBeenCalled()
+  for (const topic of ['How it works', 'Features', 'Solvers', 'Access']) {
+    await userEvent.click(screen.getByRole('button', { name: topic }))
+    expect(screen.getByRole('dialog', { name: topic })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+  }
   await userEvent.click(screen.getByRole('link', { name: 'Create an account' }))
   await userEvent.type(await screen.findByLabelText('Full name'), 'New Person')
   await userEvent.type(screen.getByLabelText('Username'), 'new.person')
