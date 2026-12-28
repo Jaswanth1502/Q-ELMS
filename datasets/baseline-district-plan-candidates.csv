@@ -1,0 +1,21 @@
+code,name,latitude,longitude,building_type,capacity,operating_cost,is_accessible,risk_level
+P001,"Panchayat Office, Industrial Estate Ward 6",12.370850,76.669172,Panchayat Office,2150,17100.0,True,normal
+P002,"Community Hall, Chandanpur 39",12.195449,76.685232,Community Hall,1750,16200.0,False,high
+P003,"Government High School, Riverside Ward 7",12.278886,76.535561,Government High School,6300,31900.0,True,high
+P004,"Panchayat Office, Chandanpur 17",12.297004,76.732234,Panchayat Office,1650,17000.0,True,normal
+P005,"Government High School, Chandanpur 5",12.289776,76.616164,Government High School,5900,24700.0,True,normal
+P006,"Municipal College, Gopalpur 12",12.397413,76.597876,Municipal College,4550,20400.0,True,normal
+P007,"Government High School, Gopalpur 9",12.255457,76.768044,Government High School,5700,26000.0,True,high
+P008,"Panchayat Office, Siddapur 10",12.219590,76.626899,Panchayat Office,1450,15200.0,True,normal
+P009,"Panchayat Office, Narayanpur 26",12.276722,76.676592,Panchayat Office,2350,16100.0,True,normal
+P010,"Municipal College, Kothapalli 15",12.340469,76.582184,Municipal College,4200,23100.0,True,normal
+P011,"Government High School, Industrial Estate Ward 1",12.313186,76.546522,Government High School,5950,25000.0,True,normal
+P012,"Government Primary School, Venkatapur 20",12.222854,76.723167,Government Primary School,3300,17100.0,True,normal
+P013,"Municipal College, Lakshmipur 2",12.242311,76.666532,Municipal College,5800,24600.0,False,normal
+P014,"Government Primary School, Hosahalli 28",12.318984,76.670252,Government Primary School,2500,18100.0,True,normal
+P015,"Panchayat Office, Kothapalli 15",12.327927,76.582199,Panchayat Office,1350,13700.0,True,normal
+P016,"Panchayat Office, Siddapur 10",12.223505,76.625972,Panchayat Office,2300,15900.0,True,normal
+P017,"Panchayat Office, Industrial Estate Ward 6",12.368639,76.663750,Panchayat Office,2900,17200.0,True,high
+P018,"Panchayat Office, Lakshmipur 2",12.238521,76.668327,Panchayat Office,1800,14300.0,False,normal
+P019,"Panchayat Office, Market Ward 11",12.367407,76.651343,Panchayat Office,3900,19600.0,True,normal
+P020,"Community Hall, Industrial Estate Ward 19",12.385010,76.657572,Community Hall,6850,30100.0,True,normal

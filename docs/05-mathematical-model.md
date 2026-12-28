@@ -116,3 +116,13 @@ with any violation is stored as infeasible.
   is the supply-weighted mean.
 * Default norms (300 voters per staff member, 1,200 per EVM set, 1,500 per security person) are planning
   assumptions for synthetic data, not official rules. They are editable per scenario.
+* The synthetic generator sizes every site for at least 1.05 times the demand of the zones nearest to it,
+  so generated districts are usually feasible. Imported data has no such guarantee.
+
+## Known limitation of the slack encoding
+
+When capacity must be encoded with slack qubits, QAOA at the default depth samples feasible states about
+as rarely as random guessing. The large squared terms dominate the energy, so few angles suit both the
+penalty and the cost. The pipeline therefore prefers the redundant and pairwise encodings, which need no
+extra qubits, and falls back to the pair terms when slack does not fit. Exactness is not affected: the
+ground state is still the best feasible state, and everything decoded is validated.

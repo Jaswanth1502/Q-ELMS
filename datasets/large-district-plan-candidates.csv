@@ -1,0 +1,31 @@
+code,name,latitude,longitude,building_type,capacity,operating_cost,is_accessible,risk_level
+P001,"Panchayat Office, Riverside Ward 4",17.100356,81.767768,Panchayat Office,2850,20800.0,False,high
+P002,"Municipal College, Venkatapur 58",16.853849,81.813814,Municipal College,4350,22500.0,False,high
+P003,"Community Hall, Temple Street Ward 30",16.950139,81.669757,Community Hall,9200,41700.0,True,high
+P004,"Panchayat Office, Lakshmipur 26",17.032731,81.929810,Panchayat Office,1750,17100.0,True,normal
+P005,"Government Primary School, Chandanpur 48",16.958603,81.780756,Government Primary School,2350,16100.0,True,normal
+P006,"Government Primary School, Hosahalli 1",17.037645,81.686866,Government Primary School,1850,14100.0,True,normal
+P007,"Panchayat Office, Industrial Estate Ward 9",16.861783,81.725740,Panchayat Office,1400,13600.0,True,high
+P008,"Government Primary School, Riverside Ward 68",16.921019,81.866406,Government Primary School,4450,26100.0,True,high
+P009,"Municipal College, Basavapura 45",16.996513,81.839033,Municipal College,6400,27900.0,False,normal
+P010,"Government High School, Hosahalli 34",17.082966,81.855298,Government High School,5300,25000.0,True,normal
+P011,"Government High School, Siddapur 71",17.012564,81.751724,Government High School,4500,25800.0,True,normal
+P012,"Municipal College, Old Town Ward 35",16.929202,81.722405,Municipal College,5000,22500.0,True,normal
+P013,"Community Hall, Basavapura 29",16.997077,81.696784,Community Hall,2900,16000.0,True,normal
+P014,"Community Hall, Venkatapur 60",17.084407,81.932431,Community Hall,3050,21600.0,True,normal
+P015,"Government High School, Market Ward 24",16.904836,81.803124,Government High School,4600,20400.0,True,high
+P016,"Community Hall, Basavapura 12",16.970515,81.859595,Community Hall,1800,15500.0,True,normal
+P017,"Panchayat Office, Chandanpur 56",16.898548,81.676810,Panchayat Office,1900,17100.0,True,normal
+P018,"Panchayat Office, Chandanpur 31",17.076879,81.700575,Panchayat Office,2350,16700.0,True,normal
+P019,"Municipal College, Basavapura 36",17.038680,81.812511,Municipal College,4500,27200.0,True,normal
+P020,"Municipal College, Industrial Estate Ward 59",17.134753,81.793236,Municipal College,5400,26300.0,True,high
+P021,"Government High School, Basavapura 55",17.008054,81.882355,Government High School,3150,17500.0,True,high
+P022,"Panchayat Office, Lakshmipur 23",16.881525,81.802793,Panchayat Office,1550,16300.0,True,normal
+P023,"Community Hall, Industrial Estate Ward 44",16.879057,81.731101,Community Hall,3700,21100.0,True,normal
+P024,"Community Hall, Gandhi Nagar Ward 21",17.131073,81.793861,Community Hall,1900,17000.0,True,normal
+P025,"Government Primary School, Gopalpur 39",17.051539,81.909529,Government Primary School,2300,19600.0,True,normal
+P026,"Government High School, Gandhi Nagar Ward 46",17.001864,81.695397,Government High School,6050,29000.0,True,normal
+P027,"Government High School, Old Town Ward 73",16.941338,81.839147,Government High School,4250,25700.0,True,normal
+P028,"Government High School, Industrial Estate Ward 44",16.878397,81.727489,Government High School,5150,24400.0,True,normal
+P029,"Community Hall, Narayanpur 66",17.006261,81.781102,Community Hall,3050,16000.0,True,normal
+P030,"Government High School, Hosahalli 1",17.039136,81.679728,Government High School,4700,26100.0,True,high

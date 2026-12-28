@@ -1,0 +1,11 @@
+code,name,latitude,longitude,voters,area_type
+Z001,Rampur 1,23.154491,72.681833,760,rural
+Z002,Siddapur 2,23.306363,72.653476,667,rural
+Z003,Siddapur 3,23.149460,72.643285,490,rural
+Z004,University Ward 4,23.152054,72.622784,1440,urban
+Z005,Station Road Ward 5,23.132871,72.647314,1007,urban
+Z006,Gandhi Nagar Ward 6,23.184224,72.559184,1301,urban
+Z007,Chandanpur 7,23.141287,72.724853,1149,rural
+Z008,Siddapur 8,23.235430,72.665122,887,rural
+Z009,Lakshmipur 9,23.265928,72.704253,636,rural
+Z010,Siddapur 10,23.288435,72.623583,873,rural

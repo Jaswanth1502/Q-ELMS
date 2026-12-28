@@ -1,0 +1,41 @@
+code,name,latitude,longitude,voters,area_type
+Z001,Industrial Estate Ward 1,12.323145,76.539075,872,urban
+Z002,Lakshmipur 2,12.240333,76.670240,732,rural
+Z003,University Ward 3,12.383551,76.640378,663,urban
+Z004,Market Ward 4,12.353207,76.661731,1302,urban
+Z005,Chandanpur 5,12.293312,76.616482,867,rural
+Z006,Industrial Estate Ward 6,12.371191,76.665189,1440,urban
+Z007,Riverside Ward 7,12.275825,76.540495,1017,urban
+Z008,Industrial Estate Ward 8,12.290281,76.556297,1440,urban
+Z009,Gopalpur 9,12.242986,76.767134,736,rural
+Z010,Siddapur 10,12.231372,76.624657,1012,rural
+Z011,Market Ward 11,12.358700,76.658319,972,urban
+Z012,Gopalpur 12,12.402496,76.603594,965,rural
+Z013,Venkatapur 13,12.284856,76.570598,1440,rural
+Z014,Riverside Ward 14,12.405470,76.662821,1156,urban
+Z015,Kothapalli 15,12.331645,76.586598,895,rural
+Z016,Fort Ward 16,12.373145,76.611541,1027,urban
+Z017,Chandanpur 17,12.303770,76.741728,971,rural
+Z018,Market Ward 18,12.291364,76.553282,846,urban
+Z019,Industrial Estate Ward 19,12.381662,76.665611,865,urban
+Z020,Venkatapur 20,12.219719,76.724180,692,rural
+Z021,Fort Ward 21,12.300259,76.548523,904,urban
+Z022,Market Ward 22,12.274296,76.564000,510,urban
+Z023,Old Town Ward 23,12.308055,76.533177,1368,urban
+Z024,Old Town Ward 24,12.294594,76.562740,677,urban
+Z025,Station Road Ward 25,12.293730,76.573556,1279,urban
+Z026,Narayanpur 26,12.280598,76.684850,610,rural
+Z027,Basavapura 27,12.234729,76.720936,750,rural
+Z028,Hosahalli 28,12.317691,76.666119,763,rural
+Z029,Fort Ward 29,12.401929,76.676385,1440,urban
+Z030,Venkatapur 30,12.257970,76.551649,717,rural
+Z031,Station Road Ward 31,12.406081,76.659084,925,urban
+Z032,Temple Street Ward 32,12.408589,76.671337,1440,urban
+Z033,Temple Street Ward 33,12.368274,76.635052,1440,urban
+Z034,Venkatapur 34,12.284940,76.672101,764,rural
+Z035,Chandanpur 35,12.409744,76.621472,489,rural
+Z036,Lakshmipur 36,12.262042,76.594894,1224,rural
+Z037,University Ward 37,12.372500,76.687860,1013,urban
+Z038,Riverside Ward 38,12.308095,76.562820,545,urban
+Z039,Chandanpur 39,12.189749,76.687349,729,rural
+Z040,University Ward 40,12.372579,76.624697,1295,urban

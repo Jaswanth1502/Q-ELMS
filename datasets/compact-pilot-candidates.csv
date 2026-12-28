@@ -1,0 +1,6 @@
+code,name,latitude,longitude,building_type,capacity,operating_cost,is_accessible,risk_level
+P001,"Panchayat Office, University Ward 4",23.152954,72.626299,Panchayat Office,3100,21100.0,True,high
+P002,"Government High School, Siddapur 2",23.313306,72.654762,Government High School,5350,28300.0,True,normal
+P003,"Municipal College, Chandanpur 7",23.144132,72.730729,Municipal College,6850,34000.0,True,normal
+P004,"Community Hall, Siddapur 8",23.244929,72.667495,Community Hall,3050,16300.0,True,normal
+P005,"Government High School, Gandhi Nagar Ward 6",23.184089,72.566779,Government High School,4700,24100.0,False,high

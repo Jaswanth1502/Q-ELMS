@@ -12,4 +12,5 @@ export default [
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  { files: ['e2e/*.js', 'playwright.config.js'], languageOptions: { globals: globals.node } },
 ]

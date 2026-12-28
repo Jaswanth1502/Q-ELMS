@@ -5,7 +5,7 @@ Stages 1 to 12 follow the order in the project brief. Each stage ends with passi
 
 | Risk | Effect | Mitigation |
 |---|---|---|
-| Statevector memory and time double per qubit | Full districts cannot be encoded | Qubit limit (default 16, hard maximum 20) and spatial decomposition |
+| Statevector memory and time double per qubit | Full districts cannot be encoded | Qubit limit (default 14, server ceiling 20) and spatial decomposition |
 | Penalty terms dominate the QAOA energy landscape | Few feasible samples | Smallest penalty with a proof of exactness, CVaR objective, constraint reduction before encoding, random-sampling comparison recorded |
 | Decomposition loses global information | Hybrid result worse than CP-SAT | Boundary refinement rounds; gap always reported |
 | Full validity after reconstruction | A plausible but invalid plan | Independent validator on the original problem; failure is stored as infeasible |

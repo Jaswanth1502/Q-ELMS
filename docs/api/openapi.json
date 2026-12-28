@@ -1,0 +1,5022 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Q-ELMS API",
+  "description": "Quantum Election Logistics Management System. All election data is synthetic and all quantum circuits run on a simulator.",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/api/v1/health": {
+   "get": {
+    "tags": [
+     "Health"
+    ],
+    "summary": "Health",
+    "operationId": "health_api_v1_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Health Api V1 Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/login": {
+   "post": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "Login",
+    "operationId": "login_api_v1_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/me": {
+   "get": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "Me",
+    "operationId": "me_api_v1_auth_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/users": {
+   "get": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "List Users",
+    "operationId": "list_users_api_v1_users_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/UserOut"
+         },
+         "type": "array",
+         "title": "Response List Users Api V1 Users Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "Create User",
+    "operationId": "create_user_api_v1_users_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/users/{user_id}": {
+   "patch": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "Update User",
+    "operationId": "update_user_api_v1_users__user_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "User Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/audit-logs": {
+   "get": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "Audit Logs",
+    "operationId": "audit_logs_api_v1_audit_logs_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_AuditOut_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/elections": {
+   "get": {
+    "tags": [
+     "Elections"
+    ],
+    "summary": "List Elections",
+    "operationId": "list_elections_api_v1_elections_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ElectionOut"
+         },
+         "type": "array",
+         "title": "Response List Elections Api V1 Elections Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Elections"
+    ],
+    "summary": "Create Election",
+    "operationId": "create_election_api_v1_elections_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ElectionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ElectionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/elections/{election_id}": {
+   "put": {
+    "tags": [
+     "Elections"
+    ],
+    "summary": "Update Election",
+    "operationId": "update_election_api_v1_elections__election_id__put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "election_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Election Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ElectionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ElectionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Elections"
+    ],
+    "summary": "Delete Election",
+    "operationId": "delete_election_api_v1_elections__election_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "election_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Election Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/districts": {
+   "get": {
+    "tags": [
+     "Districts"
+    ],
+    "summary": "List Districts",
+    "operationId": "list_districts_api_v1_districts_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DistrictOut"
+         },
+         "type": "array",
+         "title": "Response List Districts Api V1 Districts Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/districts/{district_id}": {
+   "get": {
+    "tags": [
+     "Districts"
+    ],
+    "summary": "Get District",
+    "operationId": "get_district_api_v1_districts__district_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "district_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "District Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get District Api V1 Districts  District Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/dashboard": {
+   "get": {
+    "tags": [
+     "Scenarios"
+    ],
+    "summary": "Get Dashboard",
+    "operationId": "get_dashboard_api_v1_dashboard_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Dashboard Api V1 Dashboard Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios": {
+   "get": {
+    "tags": [
+     "Scenarios"
+    ],
+    "summary": "List Scenarios",
+    "operationId": "list_scenarios_api_v1_scenarios_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/ScenarioStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "election_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Election Id"
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Search"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ScenarioOut"
+         },
+         "title": "Response List Scenarios Api V1 Scenarios Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Scenarios"
+    ],
+    "summary": "Create Scenario",
+    "operationId": "create_scenario_api_v1_scenarios_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScenarioCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScenarioOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}": {
+   "get": {
+    "tags": [
+     "Scenarios"
+    ],
+    "summary": "Get Scenario",
+    "operationId": "get_scenario_api_v1_scenarios__scenario_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScenarioOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "Scenarios"
+    ],
+    "summary": "Update Scenario",
+    "operationId": "update_scenario_api_v1_scenarios__scenario_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScenarioUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScenarioOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Scenarios"
+    ],
+    "summary": "Delete Scenario",
+    "operationId": "delete_scenario_api_v1_scenarios__scenario_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/duplicate": {
+   "post": {
+    "tags": [
+     "Scenarios"
+    ],
+    "summary": "Duplicate Scenario",
+    "description": "Copy the active dataset, resources and configurations into a new, independent scenario.",
+    "operationId": "duplicate_scenario_api_v1_scenarios__scenario_id__duplicate_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DuplicateIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScenarioOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/datasets": {
+   "get": {
+    "tags": [
+     "Datasets"
+    ],
+    "summary": "List Datasets",
+    "operationId": "list_datasets_api_v1_scenarios__scenario_id__datasets_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DatasetOut"
+         },
+         "title": "Response List Datasets Api V1 Scenarios  Scenario Id  Datasets Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/datasets/generate": {
+   "post": {
+    "tags": [
+     "Datasets"
+    ],
+    "summary": "Generate Dataset",
+    "operationId": "generate_dataset_api_v1_scenarios__scenario_id__datasets_generate_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GenerateIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DatasetOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/datasets/import": {
+   "post": {
+    "tags": [
+     "Datasets"
+    ],
+    "summary": "Import Dataset",
+    "operationId": "import_dataset_api_v1_scenarios__scenario_id__datasets_import_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_import_dataset_api_v1_scenarios__scenario_id__datasets_import_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DatasetOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/datasets/{dataset_id}": {
+   "get": {
+    "tags": [
+     "Datasets"
+    ],
+    "summary": "Get Dataset",
+    "operationId": "get_dataset_api_v1_datasets__dataset_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "dataset_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Dataset Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DatasetOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Datasets"
+    ],
+    "summary": "Delete Dataset",
+    "operationId": "delete_dataset_api_v1_datasets__dataset_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "dataset_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Dataset Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/datasets/{dataset_id}/{kind}": {
+   "get": {
+    "tags": [
+     "Datasets"
+    ],
+    "summary": "List Records",
+    "operationId": "list_records_api_v1_datasets__dataset_id___kind__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "zones",
+        "candidates"
+       ],
+       "type": "string",
+       "title": "Kind"
+      }
+     },
+     {
+      "name": "dataset_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Dataset Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response List Records Api V1 Datasets  Dataset Id   Kind  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/datasets/{dataset_id}/{kind}/csv": {
+   "get": {
+    "tags": [
+     "Datasets"
+    ],
+    "summary": "Export Records",
+    "description": "The same columns that the import accepts.",
+    "operationId": "export_records_api_v1_datasets__dataset_id___kind__csv_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "zones",
+        "candidates"
+       ],
+       "type": "string",
+       "title": "Kind"
+      }
+     },
+     {
+      "name": "dataset_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Dataset Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/datasets/{dataset_id}/validate": {
+   "post": {
+    "tags": [
+     "Datasets"
+    ],
+    "summary": "Validate Dataset",
+    "operationId": "validate_dataset_api_v1_datasets__dataset_id__validate_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "dataset_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Dataset Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DatasetOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/datasets/{dataset_id}/activate": {
+   "post": {
+    "tags": [
+     "Datasets"
+    ],
+    "summary": "Activate Dataset",
+    "operationId": "activate_dataset_api_v1_datasets__dataset_id__activate_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "dataset_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Dataset Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DatasetOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/coverage": {
+   "get": {
+    "tags": [
+     "Geography"
+    ],
+    "summary": "Coverage",
+    "description": "How well the candidate locations cover the voters within a radius, computed in PostGIS.",
+    "operationId": "coverage_api_v1_scenarios__scenario_id__coverage_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     },
+     {
+      "name": "radius_km",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "number",
+       "maximum": 200,
+       "exclusiveMinimum": 0,
+       "default": 5,
+       "title": "Radius Km"
+      }
+     },
+     {
+      "name": "accessible_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Accessible Only"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Coverage Api V1 Scenarios  Scenario Id  Coverage Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/runs/{run_id}/allocation": {
+   "get": {
+    "tags": [
+     "Geography"
+    ],
+    "summary": "Run Allocation",
+    "operationId": "run_allocation_api_v1_runs__run_id__allocation_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Run Allocation Api V1 Runs  Run Id  Allocation Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/resources": {
+   "get": {
+    "tags": [
+     "Resources"
+    ],
+    "summary": "List Resources",
+    "operationId": "list_resources_api_v1_scenarios__scenario_id__resources_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ResourceOut"
+         },
+         "title": "Response List Resources Api V1 Scenarios  Scenario Id  Resources Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/resources/{kind}/inventory": {
+   "post": {
+    "tags": [
+     "Resources"
+    ],
+    "summary": "Add Inventory",
+    "operationId": "add_inventory_api_v1_scenarios__scenario_id__resources__kind__inventory_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/ResourceType"
+      }
+     },
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InventoryIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InventoryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/resources/{kind}/inventory/{row_id}": {
+   "put": {
+    "tags": [
+     "Resources"
+    ],
+    "summary": "Update Inventory",
+    "operationId": "update_inventory_api_v1_scenarios__scenario_id__resources__kind__inventory__row_id__put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/ResourceType"
+      }
+     },
+     {
+      "name": "row_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Row Id"
+      }
+     },
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InventoryIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InventoryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Resources"
+    ],
+    "summary": "Delete Inventory",
+    "operationId": "delete_inventory_api_v1_scenarios__scenario_id__resources__kind__inventory__row_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/ResourceType"
+      }
+     },
+     {
+      "name": "row_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Row Id"
+      }
+     },
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/resources/{kind}/norm": {
+   "put": {
+    "tags": [
+     "Resources"
+    ],
+    "summary": "Set Norm",
+    "operationId": "set_norm_api_v1_scenarios__scenario_id__resources__kind__norm_put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/ResourceType"
+      }
+     },
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NormIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NormIn"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/configurations": {
+   "get": {
+    "tags": [
+     "Optimisation"
+    ],
+    "summary": "List Configurations",
+    "operationId": "list_configurations_api_v1_scenarios__scenario_id__configurations_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ConfigurationOut"
+         },
+         "title": "Response List Configurations Api V1 Scenarios  Scenario Id  Configurations Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Optimisation"
+    ],
+    "summary": "Create Configuration",
+    "operationId": "create_configuration_api_v1_scenarios__scenario_id__configurations_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfigurationIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConfigurationOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/configurations/{configuration_id}": {
+   "put": {
+    "tags": [
+     "Optimisation"
+    ],
+    "summary": "Update Configuration",
+    "operationId": "update_configuration_api_v1_scenarios__scenario_id__configurations__configuration_id__put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "configuration_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Configuration Id"
+      }
+     },
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfigurationIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConfigurationOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Optimisation"
+    ],
+    "summary": "Delete Configuration",
+    "operationId": "delete_configuration_api_v1_scenarios__scenario_id__configurations__configuration_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "configuration_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Configuration Id"
+      }
+     },
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/precheck": {
+   "post": {
+    "tags": [
+     "Optimisation"
+    ],
+    "summary": "Precheck",
+    "description": "Instance size and fast tests that can prove infeasibility. Passing them is not a guarantee.",
+    "operationId": "precheck_api_v1_scenarios__scenario_id__precheck_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PreviewIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Precheck Api V1 Scenarios  Scenario Id  Precheck Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/runs": {
+   "post": {
+    "tags": [
+     "Optimisation"
+    ],
+    "summary": "Start Run",
+    "description": "Queue a run. A worker process picks it up; poll GET /runs/{id} for progress.",
+    "operationId": "start_run_api_v1_scenarios__scenario_id__runs_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/runs": {
+   "get": {
+    "tags": [
+     "Optimisation"
+    ],
+    "summary": "List Runs",
+    "operationId": "list_runs_api_v1_runs_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Scenario Id"
+      }
+     },
+     {
+      "name": "solver_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/SolverType"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Solver Type"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/RunStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_RunOut_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/runs/{run_id}": {
+   "get": {
+    "tags": [
+     "Optimisation"
+    ],
+    "summary": "Get Run",
+    "operationId": "get_run_api_v1_runs__run_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Optimisation"
+    ],
+    "summary": "Delete Run",
+    "operationId": "delete_run_api_v1_runs__run_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/runs/{run_id}/cancel": {
+   "post": {
+    "tags": [
+     "Optimisation"
+    ],
+    "summary": "Cancel Run",
+    "operationId": "cancel_run_api_v1_runs__run_id__cancel_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/quantum/preview": {
+   "post": {
+    "tags": [
+     "Quantum"
+    ],
+    "summary": "Preview",
+    "description": "The size of the QUBO a quantum run would execute.",
+    "operationId": "preview_api_v1_scenarios__scenario_id__quantum_preview_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PreviewIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Preview Api V1 Scenarios  Scenario Id  Quantum Preview Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/runs/{run_id}/experiments": {
+   "get": {
+    "tags": [
+     "Quantum"
+    ],
+    "summary": "List Experiments",
+    "operationId": "list_experiments_api_v1_runs__run_id__experiments_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ExperimentOut"
+         },
+         "title": "Response List Experiments Api V1 Runs  Run Id  Experiments Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/experiments/{experiment_id}": {
+   "get": {
+    "tags": [
+     "Quantum"
+    ],
+    "summary": "Get Experiment",
+    "operationId": "get_experiment_api_v1_experiments__experiment_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "experiment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Experiment Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExperimentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/runs/{run_id}/result": {
+   "get": {
+    "tags": [
+     "Results"
+    ],
+    "summary": "Get Result",
+    "operationId": "get_result_api_v1_runs__run_id__result_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/comparison": {
+   "get": {
+    "tags": [
+     "Results"
+    ],
+    "summary": "Compare",
+    "description": "Runs grouped by identical instance, with cost relative to the best CP-SAT plan of the group.",
+    "operationId": "compare_api_v1_scenarios__scenario_id__comparison_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Compare Api V1 Scenarios  Scenario Id  Comparison Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/runs/{run_id}/reports/{file_format}": {
+   "post": {
+    "tags": [
+     "Reports"
+    ],
+    "summary": "Export Allocation",
+    "operationId": "export_allocation_api_v1_runs__run_id__reports__file_format__post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "file_format",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "pdf",
+        "xlsx",
+        "csv",
+        "json",
+        "geojson"
+       ],
+       "type": "string",
+       "title": "File Format"
+      }
+     },
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/reports/{file_format}": {
+   "post": {
+    "tags": [
+     "Reports"
+    ],
+    "summary": "Export Comparison",
+    "operationId": "export_comparison_api_v1_scenarios__scenario_id__reports__file_format__post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "file_format",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "pdf",
+        "xlsx",
+        "csv",
+        "json"
+       ],
+       "type": "string",
+       "title": "File Format"
+      }
+     },
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/reports": {
+   "get": {
+    "tags": [
+     "Reports"
+    ],
+    "summary": "List Reports",
+    "operationId": "list_reports_api_v1_scenarios__scenario_id__reports_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ReportOut"
+         },
+         "title": "Response List Reports Api V1 Scenarios  Scenario Id  Reports Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AuditOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "username": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Username"
+     },
+     "action": {
+      "type": "string",
+      "title": "Action"
+     },
+     "entity_type": {
+      "type": "string",
+      "title": "Entity Type"
+     },
+     "entity_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entity Id"
+     },
+     "details": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Details"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "created_at",
+     "username",
+     "action",
+     "entity_type",
+     "entity_id",
+     "details"
+    ],
+    "title": "AuditOut"
+   },
+   "Body_import_dataset_api_v1_scenarios__scenario_id__datasets_import_post": {
+    "properties": {
+     "zones": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "Zones"
+     },
+     "candidates": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "Candidates"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 120,
+      "title": "Label",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "zones",
+     "candidates"
+    ],
+    "title": "Body_import_dataset_api_v1_scenarios__scenario_id__datasets_import_post"
+   },
+   "ConfigurationIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Name"
+     },
+     "weight_distance": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight Distance",
+      "default": 1.0
+     },
+     "weight_station": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight Station",
+      "default": 1.0
+     },
+     "weight_staff": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight Staff",
+      "default": 1.0
+     },
+     "weight_evm": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight Evm",
+      "default": 1.0
+     },
+     "weight_security": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight Security",
+      "default": 1.0
+     },
+     "weight_imbalance": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight Imbalance",
+      "default": 1.0
+     },
+     "cost_per_voter_km": {
+      "type": "number",
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Cost Per Voter Km",
+      "default": 6.0
+     },
+     "imbalance_cost_per_voter": {
+      "type": "number",
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Imbalance Cost Per Voter",
+      "default": 1.0
+     },
+     "target_utilisation": {
+      "type": "number",
+      "maximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Target Utilisation",
+      "default": 0.75
+     },
+     "max_distance_km": {
+      "type": "number",
+      "maximum": 200.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Max Distance Km",
+      "default": 10.0
+     },
+     "min_stations": {
+      "type": "integer",
+      "maximum": 100.0,
+      "minimum": 1.0,
+      "title": "Min Stations",
+      "default": 1
+     },
+     "max_stations": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Stations"
+     },
+     "require_accessible": {
+      "type": "boolean",
+      "title": "Require Accessible",
+      "default": false
+     },
+     "time_limit_seconds": {
+      "type": "number",
+      "maximum": 600.0,
+      "minimum": 1.0,
+      "title": "Time Limit Seconds",
+      "default": 30.0
+     },
+     "relative_gap": {
+      "type": "number",
+      "maximum": 0.5,
+      "minimum": 0.0,
+      "title": "Relative Gap",
+      "default": 0.0
+     },
+     "random_seed": {
+      "type": "integer",
+      "maximum": 1000000000.0,
+      "minimum": 0.0,
+      "title": "Random Seed",
+      "default": 42
+     },
+     "qaoa_layers": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Qaoa Layers",
+      "default": 2
+     },
+     "shots": {
+      "type": "integer",
+      "maximum": 16384.0,
+      "minimum": 128.0,
+      "title": "Shots",
+      "default": 2048
+     },
+     "max_qubits": {
+      "type": "integer",
+      "minimum": 6.0,
+      "title": "Max Qubits",
+      "default": 14
+     },
+     "optimiser_iterations": {
+      "type": "integer",
+      "maximum": 300.0,
+      "minimum": 0.0,
+      "title": "Optimiser Iterations",
+      "default": 60
+     },
+     "cvar_alpha": {
+      "type": "number",
+      "maximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Cvar Alpha",
+      "default": 0.25
+     },
+     "candidates_per_zone": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 2.0,
+      "title": "Candidates Per Zone",
+      "default": 3
+     },
+     "refinement_rounds": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Refinement Rounds",
+      "default": 2
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "ConfigurationIn"
+   },
+   "ConfigurationOut": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Name"
+     },
+     "weight_distance": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight Distance",
+      "default": 1.0
+     },
+     "weight_station": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight Station",
+      "default": 1.0
+     },
+     "weight_staff": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight Staff",
+      "default": 1.0
+     },
+     "weight_evm": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight Evm",
+      "default": 1.0
+     },
+     "weight_security": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight Security",
+      "default": 1.0
+     },
+     "weight_imbalance": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Weight Imbalance",
+      "default": 1.0
+     },
+     "cost_per_voter_km": {
+      "type": "number",
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Cost Per Voter Km",
+      "default": 6.0
+     },
+     "imbalance_cost_per_voter": {
+      "type": "number",
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Imbalance Cost Per Voter",
+      "default": 1.0
+     },
+     "target_utilisation": {
+      "type": "number",
+      "maximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Target Utilisation",
+      "default": 0.75
+     },
+     "max_distance_km": {
+      "type": "number",
+      "maximum": 200.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Max Distance Km",
+      "default": 10.0
+     },
+     "min_stations": {
+      "type": "integer",
+      "maximum": 100.0,
+      "minimum": 1.0,
+      "title": "Min Stations",
+      "default": 1
+     },
+     "max_stations": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Stations"
+     },
+     "require_accessible": {
+      "type": "boolean",
+      "title": "Require Accessible",
+      "default": false
+     },
+     "time_limit_seconds": {
+      "type": "number",
+      "maximum": 600.0,
+      "minimum": 1.0,
+      "title": "Time Limit Seconds",
+      "default": 30.0
+     },
+     "relative_gap": {
+      "type": "number",
+      "maximum": 0.5,
+      "minimum": 0.0,
+      "title": "Relative Gap",
+      "default": 0.0
+     },
+     "random_seed": {
+      "type": "integer",
+      "maximum": 1000000000.0,
+      "minimum": 0.0,
+      "title": "Random Seed",
+      "default": 42
+     },
+     "qaoa_layers": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Qaoa Layers",
+      "default": 2
+     },
+     "shots": {
+      "type": "integer",
+      "maximum": 16384.0,
+      "minimum": 128.0,
+      "title": "Shots",
+      "default": 2048
+     },
+     "max_qubits": {
+      "type": "integer",
+      "minimum": 6.0,
+      "title": "Max Qubits",
+      "default": 14
+     },
+     "optimiser_iterations": {
+      "type": "integer",
+      "maximum": 300.0,
+      "minimum": 0.0,
+      "title": "Optimiser Iterations",
+      "default": 60
+     },
+     "cvar_alpha": {
+      "type": "number",
+      "maximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Cvar Alpha",
+      "default": 0.25
+     },
+     "candidates_per_zone": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 2.0,
+      "title": "Candidates Per Zone",
+      "default": 3
+     },
+     "refinement_rounds": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Refinement Rounds",
+      "default": 2
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "scenario_id": {
+      "type": "integer",
+      "title": "Scenario Id"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "id",
+     "scenario_id",
+     "updated_at"
+    ],
+    "title": "ConfigurationOut"
+   },
+   "DatasetOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "scenario_id": {
+      "type": "integer",
+      "title": "Scenario Id"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "source": {
+      "$ref": "#/components/schemas/DatasetSource"
+     },
+     "seed": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seed"
+     },
+     "parameters": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Parameters"
+     },
+     "checksum": {
+      "type": "string",
+      "title": "Checksum"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     },
+     "validation_status": {
+      "$ref": "#/components/schemas/ValidationStatus"
+     },
+     "validation_report": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Validation Report"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "zones": {
+      "type": "integer",
+      "title": "Zones",
+      "default": 0
+     },
+     "candidates": {
+      "type": "integer",
+      "title": "Candidates",
+      "default": 0
+     },
+     "voters": {
+      "type": "integer",
+      "title": "Voters",
+      "default": 0
+     },
+     "capacity": {
+      "type": "integer",
+      "title": "Capacity",
+      "default": 0
+     },
+     "runs": {
+      "type": "integer",
+      "title": "Runs",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "scenario_id",
+     "version",
+     "label",
+     "source",
+     "seed",
+     "parameters",
+     "checksum",
+     "is_active",
+     "validation_status",
+     "validation_report",
+     "created_at"
+    ],
+    "title": "DatasetOut"
+   },
+   "DatasetSource": {
+    "type": "string",
+    "enum": [
+     "synthetic",
+     "import",
+     "copy"
+    ],
+    "title": "DatasetSource"
+   },
+   "DistrictOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "state": {
+      "type": "string",
+      "title": "State"
+     },
+     "is_synthetic": {
+      "type": "boolean",
+      "title": "Is Synthetic"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "name",
+     "state",
+     "is_synthetic"
+    ],
+    "title": "DistrictOut"
+   },
+   "DuplicateIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Name"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "DuplicateIn"
+   },
+   "ElectionIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Name"
+     },
+     "election_type": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Election Type"
+     },
+     "polling_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Polling Date"
+     },
+     "status": {
+      "$ref": "#/components/schemas/ElectionStatus",
+      "default": "planning"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "election_type",
+     "polling_date"
+    ],
+    "title": "ElectionIn"
+   },
+   "ElectionOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "election_type": {
+      "type": "string",
+      "title": "Election Type"
+     },
+     "polling_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Polling Date"
+     },
+     "status": {
+      "$ref": "#/components/schemas/ElectionStatus"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "election_type",
+     "polling_date",
+     "status"
+    ],
+    "title": "ElectionOut"
+   },
+   "ElectionStatus": {
+    "type": "string",
+    "enum": [
+     "planning",
+     "scheduled",
+     "completed"
+    ],
+    "title": "ElectionStatus"
+   },
+   "ExperimentDetail": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "run_id": {
+      "type": "integer",
+      "title": "Run Id"
+     },
+     "sequence": {
+      "type": "integer",
+      "title": "Sequence"
+     },
+     "phase": {
+      "type": "string",
+      "title": "Phase"
+     },
+     "backend_name": {
+      "type": "string",
+      "title": "Backend Name"
+     },
+     "is_hardware": {
+      "type": "boolean",
+      "title": "Is Hardware"
+     },
+     "num_variables": {
+      "type": "integer",
+      "title": "Num Variables"
+     },
+     "num_interactions": {
+      "type": "integer",
+      "title": "Num Interactions"
+     },
+     "circuit_depth": {
+      "type": "integer",
+      "title": "Circuit Depth"
+     },
+     "two_qubit_gates": {
+      "type": "integer",
+      "title": "Two Qubit Gates"
+     },
+     "qaoa_layers": {
+      "type": "integer",
+      "title": "Qaoa Layers"
+     },
+     "shots": {
+      "type": "integer",
+      "title": "Shots"
+     },
+     "circuit_evaluations": {
+      "type": "integer",
+      "title": "Circuit Evaluations"
+     },
+     "best_energy": {
+      "type": "number",
+      "title": "Best Energy"
+     },
+     "expected_energy": {
+      "type": "number",
+      "title": "Expected Energy"
+     },
+     "ground_state_energy": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ground State Energy"
+     },
+     "feasible_candidates": {
+      "type": "integer",
+      "title": "Feasible Candidates"
+     },
+     "distinct_samples": {
+      "type": "integer",
+      "title": "Distinct Samples"
+     },
+     "feasible_shot_fraction": {
+      "type": "number",
+      "title": "Feasible Shot Fraction"
+     },
+     "random_feasible_fraction": {
+      "type": "number",
+      "title": "Random Feasible Fraction"
+     },
+     "duration_seconds": {
+      "type": "number",
+      "title": "Duration Seconds"
+     },
+     "seed": {
+      "type": "integer",
+      "title": "Seed"
+     },
+     "outcome": {
+      "type": "string",
+      "title": "Outcome"
+     },
+     "details": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Details"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "run_id",
+     "sequence",
+     "phase",
+     "backend_name",
+     "is_hardware",
+     "num_variables",
+     "num_interactions",
+     "circuit_depth",
+     "two_qubit_gates",
+     "qaoa_layers",
+     "shots",
+     "circuit_evaluations",
+     "best_energy",
+     "expected_energy",
+     "ground_state_energy",
+     "feasible_candidates",
+     "distinct_samples",
+     "feasible_shot_fraction",
+     "random_feasible_fraction",
+     "duration_seconds",
+     "seed",
+     "outcome",
+     "details"
+    ],
+    "title": "ExperimentDetail"
+   },
+   "ExperimentOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "run_id": {
+      "type": "integer",
+      "title": "Run Id"
+     },
+     "sequence": {
+      "type": "integer",
+      "title": "Sequence"
+     },
+     "phase": {
+      "type": "string",
+      "title": "Phase"
+     },
+     "backend_name": {
+      "type": "string",
+      "title": "Backend Name"
+     },
+     "is_hardware": {
+      "type": "boolean",
+      "title": "Is Hardware"
+     },
+     "num_variables": {
+      "type": "integer",
+      "title": "Num Variables"
+     },
+     "num_interactions": {
+      "type": "integer",
+      "title": "Num Interactions"
+     },
+     "circuit_depth": {
+      "type": "integer",
+      "title": "Circuit Depth"
+     },
+     "two_qubit_gates": {
+      "type": "integer",
+      "title": "Two Qubit Gates"
+     },
+     "qaoa_layers": {
+      "type": "integer",
+      "title": "Qaoa Layers"
+     },
+     "shots": {
+      "type": "integer",
+      "title": "Shots"
+     },
+     "circuit_evaluations": {
+      "type": "integer",
+      "title": "Circuit Evaluations"
+     },
+     "best_energy": {
+      "type": "number",
+      "title": "Best Energy"
+     },
+     "expected_energy": {
+      "type": "number",
+      "title": "Expected Energy"
+     },
+     "ground_state_energy": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ground State Energy"
+     },
+     "feasible_candidates": {
+      "type": "integer",
+      "title": "Feasible Candidates"
+     },
+     "distinct_samples": {
+      "type": "integer",
+      "title": "Distinct Samples"
+     },
+     "feasible_shot_fraction": {
+      "type": "number",
+      "title": "Feasible Shot Fraction"
+     },
+     "random_feasible_fraction": {
+      "type": "number",
+      "title": "Random Feasible Fraction"
+     },
+     "duration_seconds": {
+      "type": "number",
+      "title": "Duration Seconds"
+     },
+     "seed": {
+      "type": "integer",
+      "title": "Seed"
+     },
+     "outcome": {
+      "type": "string",
+      "title": "Outcome"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "run_id",
+     "sequence",
+     "phase",
+     "backend_name",
+     "is_hardware",
+     "num_variables",
+     "num_interactions",
+     "circuit_depth",
+     "two_qubit_gates",
+     "qaoa_layers",
+     "shots",
+     "circuit_evaluations",
+     "best_energy",
+     "expected_energy",
+     "ground_state_energy",
+     "feasible_candidates",
+     "distinct_samples",
+     "feasible_shot_fraction",
+     "random_feasible_fraction",
+     "duration_seconds",
+     "seed",
+     "outcome"
+    ],
+    "title": "ExperimentOut"
+   },
+   "GenerateIn": {
+    "properties": {
+     "zone_count": {
+      "type": "integer",
+      "maximum": 300.0,
+      "minimum": 2.0,
+      "title": "Zone Count",
+      "default": 40
+     },
+     "candidate_count": {
+      "type": "integer",
+      "maximum": 100.0,
+      "minimum": 1.0,
+      "title": "Candidate Count",
+      "default": 20
+     },
+     "mean_voters": {
+      "type": "integer",
+      "maximum": 3000.0,
+      "minimum": 50.0,
+      "title": "Mean Voters",
+      "default": 900
+     },
+     "urban_share": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Urban Share",
+      "default": 0.55
+     },
+     "high_risk_share": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "High Risk Share",
+      "default": 0.2
+     },
+     "seed": {
+      "type": "integer",
+      "maximum": 2147483647.0,
+      "minimum": 0.0,
+      "title": "Seed",
+      "default": 42
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 120,
+      "title": "Label",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "GenerateIn"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "InventoryIn": {
+    "properties": {
+     "category": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Category"
+     },
+     "total_units": {
+      "type": "integer",
+      "maximum": 1000000.0,
+      "minimum": 0.0,
+      "title": "Total Units"
+     },
+     "unavailable_units": {
+      "type": "integer",
+      "maximum": 1000000.0,
+      "minimum": 0.0,
+      "title": "Unavailable Units",
+      "default": 0
+     },
+     "unit_cost": {
+      "type": "number",
+      "maximum": 10000000.0,
+      "minimum": 0.0,
+      "title": "Unit Cost"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "category",
+     "total_units",
+     "unit_cost"
+    ],
+    "title": "InventoryIn"
+   },
+   "InventoryOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "category": {
+      "type": "string",
+      "title": "Category"
+     },
+     "total_units": {
+      "type": "integer",
+      "title": "Total Units"
+     },
+     "unavailable_units": {
+      "type": "integer",
+      "title": "Unavailable Units"
+     },
+     "available_units": {
+      "type": "integer",
+      "title": "Available Units"
+     },
+     "unit_cost": {
+      "type": "number",
+      "title": "Unit Cost"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "category",
+     "total_units",
+     "unavailable_units",
+     "available_units",
+     "unit_cost"
+    ],
+    "title": "InventoryOut"
+   },
+   "LoginIn": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "maxLength": 60,
+      "title": "Username"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Password"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "username",
+     "password"
+    ],
+    "title": "LoginIn"
+   },
+   "NormIn": {
+    "properties": {
+     "min_per_station": {
+      "type": "integer",
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Min Per Station"
+     },
+     "voters_per_unit": {
+      "type": "integer",
+      "maximum": 100000.0,
+      "minimum": 1.0,
+      "title": "Voters Per Unit"
+     },
+     "max_per_station": {
+      "type": "integer",
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "Max Per Station"
+     },
+     "high_risk_extra": {
+      "type": "integer",
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "High Risk Extra",
+      "default": 0
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "min_per_station",
+     "voters_per_unit",
+     "max_per_station"
+    ],
+    "title": "NormIn"
+   },
+   "Page_AuditOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AuditOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[AuditOut]"
+   },
+   "Page_RunOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/RunOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[RunOut]"
+   },
+   "PreviewIn": {
+    "properties": {
+     "configuration_id": {
+      "type": "integer",
+      "title": "Configuration Id"
+     },
+     "focus_zone_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Focus Zone Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "configuration_id"
+    ],
+    "title": "PreviewIn"
+   },
+   "ReportOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     },
+     "report_type": {
+      "type": "string",
+      "title": "Report Type"
+     },
+     "file_format": {
+      "type": "string",
+      "title": "File Format"
+     },
+     "filename": {
+      "type": "string",
+      "title": "Filename"
+     },
+     "size_bytes": {
+      "type": "integer",
+      "title": "Size Bytes"
+     },
+     "sha256": {
+      "type": "string",
+      "title": "Sha256"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "created_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created By"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "run_id",
+     "report_type",
+     "file_format",
+     "filename",
+     "size_bytes",
+     "sha256",
+     "created_at",
+     "created_by"
+    ],
+    "title": "ReportOut"
+   },
+   "ResourceOut": {
+    "properties": {
+     "resource": {
+      "type": "string",
+      "title": "Resource"
+     },
+     "inventory": {
+      "items": {
+       "$ref": "#/components/schemas/InventoryOut"
+      },
+      "type": "array",
+      "title": "Inventory"
+     },
+     "norm": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NormIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "available": {
+      "type": "integer",
+      "title": "Available"
+     },
+     "unit_cost": {
+      "type": "number",
+      "title": "Unit Cost"
+     },
+     "minimum_needed": {
+      "type": "integer",
+      "title": "Minimum Needed"
+     }
+    },
+    "type": "object",
+    "required": [
+     "resource",
+     "inventory",
+     "norm",
+     "total",
+     "available",
+     "unit_cost",
+     "minimum_needed"
+    ],
+    "title": "ResourceOut"
+   },
+   "ResourceType": {
+    "type": "string",
+    "enum": [
+     "staff",
+     "evm",
+     "security"
+    ],
+    "title": "ResourceType"
+   },
+   "ResultOut": {
+    "properties": {
+     "scope": {
+      "$ref": "#/components/schemas/ResultScope"
+     },
+     "solver_status": {
+      "type": "string",
+      "title": "Solver Status"
+     },
+     "is_feasible": {
+      "type": "boolean",
+      "title": "Is Feasible"
+     },
+     "objective_total": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Objective Total"
+     },
+     "distance_cost": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance Cost"
+     },
+     "station_cost": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Station Cost"
+     },
+     "staff_cost": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Staff Cost"
+     },
+     "evm_cost": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evm Cost"
+     },
+     "security_cost": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Security Cost"
+     },
+     "imbalance_cost": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Imbalance Cost"
+     },
+     "best_bound": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Best Bound"
+     },
+     "relative_gap": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relative Gap"
+     },
+     "stations_opened": {
+      "type": "integer",
+      "title": "Stations Opened"
+     },
+     "voters_assigned": {
+      "type": "integer",
+      "title": "Voters Assigned"
+     },
+     "mean_distance_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mean Distance Km"
+     },
+     "max_distance_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Distance Km"
+     },
+     "solve_seconds": {
+      "type": "number",
+      "title": "Solve Seconds"
+     },
+     "violations": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Violations"
+     },
+     "details": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Details"
+     }
+    },
+    "type": "object",
+    "required": [
+     "scope",
+     "solver_status",
+     "is_feasible",
+     "objective_total",
+     "distance_cost",
+     "station_cost",
+     "staff_cost",
+     "evm_cost",
+     "security_cost",
+     "imbalance_cost",
+     "best_bound",
+     "relative_gap",
+     "stations_opened",
+     "voters_assigned",
+     "mean_distance_km",
+     "max_distance_km",
+     "solve_seconds",
+     "violations",
+     "details"
+    ],
+    "title": "ResultOut"
+   },
+   "ResultScope": {
+    "type": "string",
+    "enum": [
+     "full",
+     "subproblem"
+    ],
+    "title": "ResultScope"
+   },
+   "RoleName": {
+    "type": "string",
+    "enum": [
+     "admin",
+     "planner",
+     "viewer"
+    ],
+    "title": "RoleName"
+   },
+   "RunIn": {
+    "properties": {
+     "solver_type": {
+      "$ref": "#/components/schemas/SolverType"
+     },
+     "configuration_id": {
+      "type": "integer",
+      "title": "Configuration Id"
+     },
+     "focus_zone_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Focus Zone Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "solver_type",
+     "configuration_id"
+    ],
+    "title": "RunIn"
+   },
+   "RunOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "scenario_id": {
+      "type": "integer",
+      "title": "Scenario Id"
+     },
+     "scenario_name": {
+      "type": "string",
+      "title": "Scenario Name"
+     },
+     "dataset_id": {
+      "type": "integer",
+      "title": "Dataset Id"
+     },
+     "dataset_version": {
+      "type": "integer",
+      "title": "Dataset Version"
+     },
+     "configuration_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Configuration Id"
+     },
+     "configuration_name": {
+      "type": "string",
+      "title": "Configuration Name"
+     },
+     "solver_type": {
+      "$ref": "#/components/schemas/SolverType"
+     },
+     "status": {
+      "$ref": "#/components/schemas/RunStatus"
+     },
+     "progress": {
+      "type": "integer",
+      "title": "Progress"
+     },
+     "stage": {
+      "type": "string",
+      "title": "Stage"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "instance_checksum": {
+      "type": "string",
+      "title": "Instance Checksum"
+     },
+     "cancel_requested": {
+      "type": "boolean",
+      "title": "Cancel Requested"
+     },
+     "created_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created By"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "scope": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ResultScope"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "is_feasible": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Feasible"
+     },
+     "objective_total": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Objective Total"
+     },
+     "stations_opened": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stations Opened"
+     },
+     "solve_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Solve Seconds"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "scenario_id",
+     "scenario_name",
+     "dataset_id",
+     "dataset_version",
+     "configuration_id",
+     "configuration_name",
+     "solver_type",
+     "status",
+     "progress",
+     "stage",
+     "message",
+     "instance_checksum",
+     "cancel_requested",
+     "created_by",
+     "created_at",
+     "started_at",
+     "finished_at"
+    ],
+    "title": "RunOut"
+   },
+   "RunStatus": {
+    "type": "string",
+    "enum": [
+     "queued",
+     "running",
+     "completed",
+     "infeasible",
+     "failed",
+     "cancelled"
+    ],
+    "title": "RunStatus"
+   },
+   "ScenarioCreate": {
+    "properties": {
+     "election_id": {
+      "type": "integer",
+      "title": "Election Id"
+     },
+     "district_id": {
+      "type": "integer",
+      "title": "District Id"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 2000,
+      "title": "Description",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "election_id",
+     "district_id",
+     "name"
+    ],
+    "title": "ScenarioCreate"
+   },
+   "ScenarioOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "status": {
+      "$ref": "#/components/schemas/ScenarioStatus"
+     },
+     "election": {
+      "$ref": "#/components/schemas/ElectionOut"
+     },
+     "district": {
+      "$ref": "#/components/schemas/DistrictOut"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "dataset_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dataset Id"
+     },
+     "dataset_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dataset Version"
+     },
+     "validation_status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ValidationStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "zones": {
+      "type": "integer",
+      "title": "Zones",
+      "default": 0
+     },
+     "candidates": {
+      "type": "integer",
+      "title": "Candidates",
+      "default": 0
+     },
+     "voters": {
+      "type": "integer",
+      "title": "Voters",
+      "default": 0
+     },
+     "runs": {
+      "type": "integer",
+      "title": "Runs",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "description",
+     "status",
+     "election",
+     "district",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "ScenarioOut"
+   },
+   "ScenarioStatus": {
+    "type": "string",
+    "enum": [
+     "draft",
+     "active",
+     "archived"
+    ],
+    "title": "ScenarioStatus"
+   },
+   "ScenarioUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ScenarioStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ScenarioUpdate"
+   },
+   "SolverType": {
+    "type": "string",
+    "enum": [
+     "classical",
+     "quantum",
+     "hybrid"
+    ],
+    "title": "SolverType"
+   },
+   "TokenOut": {
+    "properties": {
+     "access_token": {
+      "type": "string",
+      "title": "Access Token"
+     },
+     "token_type": {
+      "type": "string",
+      "title": "Token Type",
+      "default": "bearer"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "access_token",
+     "user"
+    ],
+    "title": "TokenOut"
+   },
+   "UserCreate": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "pattern": "^[a-z0-9._-]{3,60}$",
+      "title": "Username"
+     },
+     "full_name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Full Name"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 10,
+      "title": "Password"
+     },
+     "role": {
+      "$ref": "#/components/schemas/RoleName"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "username",
+     "full_name",
+     "password",
+     "role"
+    ],
+    "title": "UserCreate"
+   },
+   "UserOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "username": {
+      "type": "string",
+      "title": "Username"
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "role": {
+      "$ref": "#/components/schemas/RoleName"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     },
+     "last_login_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Login At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "username",
+     "full_name",
+     "role",
+     "is_active",
+     "last_login_at"
+    ],
+    "title": "UserOut"
+   },
+   "UserUpdate": {
+    "properties": {
+     "full_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Full Name"
+     },
+     "password": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 10
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Password"
+     },
+     "role": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RoleName"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "UserUpdate"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "ValidationStatus": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "valid",
+     "warning",
+     "invalid"
+    ],
+    "title": "ValidationStatus"
+   }
+  },
+  "securitySchemes": {
+   "HTTPBearer": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ }
+}
