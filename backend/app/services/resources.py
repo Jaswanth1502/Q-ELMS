@@ -39,11 +39,21 @@ DEFAULT_CATEGORIES = [
 ]
 
 
-def create_defaults(db: Session, scenario_id: int, total_voters: int, candidate_count: int) -> None:
-    """Supply that covers the norms with headroom, sized from the dataset."""
+def create_defaults(
+    db: Session, scenario_id: int, total_voters: int, candidate_count: int, largest_site: int = 0
+) -> None:
+    """Supply that covers the norms with headroom, sized from the dataset.
+
+    One building can hold many polling stations, so the limit for each site is raised where the largest
+    site could not be served at full capacity.
+    """
     supply = {}
     for kind, norm in DEFAULT_NORMS.items():
-        db.add(ResourceNorm(scenario_id=scenario_id, resource_type=kind, **norm))
+        full = math.ceil(largest_site / norm["voters_per_unit"]) + norm["high_risk_extra"]
+        limit = max(norm["max_per_station"], full)
+        db.add(
+            ResourceNorm(scenario_id=scenario_id, resource_type=kind, **{**norm, "max_per_station": limit})
+        )
         by_voters = total_voters / norm["voters_per_unit"]
         by_station = candidate_count * (norm["min_per_station"] + norm["high_risk_extra"])
         supply[kind] = math.ceil(1.3 * max(by_voters + candidate_count / 2, by_station))

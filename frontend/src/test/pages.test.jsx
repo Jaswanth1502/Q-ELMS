@@ -1,9 +1,11 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createPortal } from 'react-dom'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import App from '../App'
 import Datasets from '../pages/Datasets'
+import Geography from '../pages/Geography'
 import Optimisation from '../pages/Optimisation'
 import Quantum from '../pages/Quantum'
 import Reports from '../pages/Reports'
@@ -19,6 +21,12 @@ vi.mock('../services/api', () => {
   const calls = {}
   return { api: new Proxy(calls, { get: (target, name) => (target[name] ??= vi.fn()) }) }
 })
+
+// The test browser has no canvas, so buttons outside the map stand in for the dots.
+vi.mock('../components/map/DotLayer', () => ({
+  DotLayer: ({ sites, zones, onPick }) => createPortal([['site', sites], ['zone', zones]].flatMap(([kind, rows]) =>
+    rows.map((row) => <button key={kind + row[0]} onClick={() => onPick({ kind, row })}>{`${kind} ${row[0]}`}</button>)), document.body),
+}))
 
 const configuration = {
   id: 3, scenario_id: 1, name: 'Standard', updated_at: 'now', require_accessible: false, max_stations: null, min_stations: 1,
@@ -216,4 +224,42 @@ test('a failed export is reported', async () => {
   renderPage(<Reports />)
   await userEvent.click((await screen.findAllByRole('button', { name: 'PDF report' }))[0])
   expect(await screen.findByRole('alert')).toHaveTextContent('Disk full')
+})
+
+test('the state map explains each kind of dot and plans a constituency', async () => {
+  const square = { type: 'Polygon', coordinates: [[[80, 16], [81, 16], [81, 17], [80, 16]]] }
+  const area = (id, name, more) => ({ id, name, electors: 1000, boundary: square, stations: 2, sites: 1, stand_ins: 0, zones: 1, ...more })
+  api.pollingMap.mockResolvedValue({
+    state: 'Andhra Pradesh', electors: 3000, stations: 5, roll_date: '2026-12-22', positions_year: 2017, max_per_station: 1200, voters_per_station: 751,
+    constituencies_total: 2, constituencies: [{ number: 80, name: 'Central', stations: 2, sites: 1, district_id: 1 }],
+    districts: [area(1, 'North'), area(2, 'South', { stations: 0, sites: 0, stand_ins: 1 })],
+    sites: [[11, 16.1, 80.1, 1, 2], [12, 16.2, 80.2, 2, 0]], zones: [[21, 16.1, 80.1, 1, 'Rampur', 2, 1], [22, 16.2, 80.2, 2, 'Sitapur', 0, 1]],
+  })
+  api.pollingSite.mockImplementation(async (id) => (id === 11
+    ? { id, district: 'North', place: 'Rampur', constituency_number: 80, constituency: 'Central', stations: [{ number: '1', name: 'School, east' }, { number: '2', name: 'School, west' }] }
+    : { id, district: 'South', place: 'Sitapur', constituency_number: null, constituency: null, stations: [] }))
+  api.elections.mockResolvedValue([{ id: 4, name: 'General', polling_date: '2027-04-18' }])
+  api.planConstituency.mockResolvedValue({ id: 9 })
+  renderPage(<Geography />, { path: '/geography?view=state' })
+
+  await userEvent.click(await screen.findByRole('button', { name: 'site 11' }))
+  expect(await screen.findByText('2 polling stations')).toBeInTheDocument()
+  expect(screen.getByText('Election Commission, 2017')).toBeInTheDocument()
+  expect(screen.getByText('about 1,502 (estimate)')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'site 12' }))
+  expect(await screen.findByText(/No official station position/)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'zone 22' }))
+  expect(await screen.findByText('Not known')).toBeInTheDocument()
+
+  await userEvent.selectOptions(screen.getByLabelText('Show'), 'South')
+  expect(screen.queryByRole('button', { name: 'site 11' })).not.toBeInTheDocument()
+  expect(screen.queryByText('Not known')).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Show all districts' }))
+
+  await userEvent.click(screen.getByRole('button', { name: 'Create scenario' }))
+  expect(api.planConstituency).not.toHaveBeenCalled()
+  await userEvent.selectOptions(screen.getByLabelText('Constituency'), '80')
+  await userEvent.selectOptions(screen.getByLabelText('Election'), 'General')
+  await userEvent.click(screen.getByRole('button', { name: 'Create scenario' }))
+  await waitFor(() => expect(api.planConstituency).toHaveBeenCalledWith('Andhra Pradesh', '80', { election_id: 4, name: 'Central, real stations' }))
 })

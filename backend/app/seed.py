@@ -15,6 +15,7 @@ from app.core.security import hash_password
 from app.models import District, Election, Role, Scenario, User
 from app.models.enums import ElectionStatus, RoleName, ScenarioStatus
 from app.repositories.geography import polygon
+from app.services import states
 from app.services.datasets import generate_version
 from optimisation.generator import GeneratorParams, district_polygon
 
@@ -23,6 +24,7 @@ ROLES = {
     RoleName.PLANNER: "Creates scenarios, datasets, configurations and runs",
     RoleName.VIEWER: "Reads all data and exports reports",
 }
+ELECTION = "Synthetic General Election 2027"
 # Fictional districts placed at real coordinates.
 DISTRICTS = [
     ("SYN-KAV", "Kaveri Central (synthetic)", "Karnataka", 12.30, 76.65, 13, 11),
@@ -91,7 +93,7 @@ def seed_demo(db: Session) -> None:
     if db.scalar(select(Election.id).limit(1)):
         return
     election = Election(
-        name="Synthetic General Election 2027",
+        name=ELECTION,
         election_type="General",
         polling_date=date(2027, 4, 18),
         status=ElectionStatus.PLANNING,
@@ -121,10 +123,22 @@ def seed_demo(db: Session) -> None:
         print(f"{name}: dataset v{dataset.version} is {dataset.validation_status.value}")
 
 
+def seed_states(db: Session) -> None:
+    """Real districts and polling stations. Also added to installations that were seeded earlier."""
+    for folder in states.load_all(db):
+        print(f"Loaded polling stations: {folder}")
+        election = db.scalar(select(Election).where(Election.name == ELECTION))
+        if folder == "andhra_pradesh" and election:
+            states.plan_constituency(
+                db, "Andhra Pradesh", 80, election.id, "Vijayawada Central, real stations"
+            )
+
+
 def main() -> None:
     with new_session() as db:
         seed_users(db)
         seed_demo(db)
+        seed_states(db)
         db.commit()
     print("Seed complete")
 

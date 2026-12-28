@@ -6,7 +6,7 @@ import { useAuth } from '../state/auth'
 import { ROLES } from '../utils/roles'
 
 const STEPS = [
-  ['Describe the district', 'Generate synthetic voter zones and polling sites, or import your own as CSV files.'],
+  ['Describe the district', 'Use the published polling stations of Andhra Pradesh, generate synthetic data, or import CSV files.'],
   ['Set the rules', 'Choose the longest trip, station limits, staff, voting machines and security.'],
   ['Run the solvers', 'Start the classical, quantum or hybrid solver and follow its progress.'],
   ['Use the plan', 'Compare the results, check them on the map and download the report.'],
@@ -63,7 +63,7 @@ const TOPICS = {
   access: ['Access', () => (
     <>
       <List>{ROLES.map(({ key, label, text, icon: Icon }) => <Item key={key} title={label} text={text} marker={<Icon size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden />} />)}</List>
-      <p className="mt-4 border-t border-line pt-3 text-muted">Visitors can create a viewer account. Administrators add planners and other administrators. All election data is synthetic. This is not an official election service.</p>
+      <p className="mt-4 border-t border-line pt-3 text-muted">Visitors can create a viewer account. Administrators add planners and other administrators. Voter numbers are synthetic or estimated. This is not an official election service.</p>
     </>
   )],
 }

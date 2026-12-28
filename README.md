@@ -11,7 +11,7 @@ how many staff, EVM sets and security personnel each station gets. The same prob
 
 Every plan is checked against all original constraints by code that is independent of the solvers.
 
-> All election data is synthetic. Quantum circuits run on a **simulator**, not on quantum hardware.
+> Voter numbers are synthetic or estimated. Polling station positions in Andhra Pradesh are published ones. Quantum circuits run on a **simulator**, not on quantum hardware.
 > The benchmarks show **no quantum advantage**: CP-SAT gave the cheapest or an equally cheap plan in every case.
 
 ## Start with Docker
@@ -27,7 +27,7 @@ docker compose logs setup # shows the generated passwords if you left them blank
 Open <http://localhost:8080>. The home page describes the application and leads to sign-in and sign-up.
 Sign in as `planner`, `admin` or `viewer`, or create a viewer account.
 Only an administrator can add planners and administrators. The database is migrated and
-filled with three synthetic scenarios on the first start. `docker compose down` stops the application;
+filled with three synthetic scenarios and one built from published polling stations in Andhra Pradesh on the first start. `docker compose down` stops the application;
 adding `-v` also deletes its data.
 
 ## Start for development
@@ -93,5 +93,7 @@ datasets, docs         Synthetic data and documentation
 * Norms for staff, EVM sets and security are planning assumptions, not official rules.
 * The simulator is noiseless. Results say nothing about speed or quality on a real quantum device.
 * The hybrid plan gets further from the optimum as the district grows. See the benchmark results.
+* The Andhra Pradesh map has 31,173 of the state's 50,330 polling stations, at the positions of 2017. Sources and
+  limits are in [`backend/app/data/README.md`](backend/app/data/README.md).
 * The background map needs access to OpenStreetMap. Without it, boundary, zones and stations still show.
 * The interface follows the written design rules; it has not been compared with the original mockup.

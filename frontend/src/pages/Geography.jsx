@@ -1,11 +1,13 @@
 import { useDeferredValue, useState } from 'react'
 import { NeedsData, PageHeader } from '../components/layout/PageHeader'
+import { StateMap } from '../components/map/StateMap'
 import { MapPanel } from '../components/map/MapPanel'
 import { Card, Facts, MetricCard } from '../components/ui/Card'
 import { DataTable } from '../components/ui/DataTable'
 import { ErrorState, Loadable, Notice, Skeleton } from '../components/ui/Feedback'
 import { CheckField, RangeField, SelectField } from '../components/ui/Field'
 import { Tabs } from '../components/ui/Tabs'
+import { useSearchParams } from 'react-router-dom'
 import { useApi } from '../hooks/useApi'
 import { api } from '../services/api'
 import { useScenario } from '../state/scenario'
@@ -33,7 +35,7 @@ function AssignmentTable({ assignments }) {
   )
 }
 
-export default function Geography() {
+function ScenarioMap() {
   const { scenario } = useScenario()
   const [radius, setRadius] = useState(5)
   const [accessible, setAccessible] = useState(false)
@@ -54,7 +56,7 @@ export default function Geography() {
   const plan = plans.find((r) => r.id === runId) ?? cheapestPlan(plans)
   const allocation = useApi(plan && ['allocation', plan.id], () => api.allocation(plan.id))
 
-  if (!dataset) return <><PageHeader title="Geographical Analysis" /><NeedsData scenario={scenario} /></>
+  if (!dataset) return <NeedsData scenario={scenario} />
   const failed = [district, zones, candidates].find((r) => r.error && !r.data)
   const current = shown?.dataset_id === dataset ? shown : null
   const uncovered = new Set((current?.zones ?? []).filter((z) => !z.candidates_in_range).map((z) => z.zone_id))
@@ -62,7 +64,6 @@ export default function Geography() {
 
   return (
     <>
-      <PageHeader title="Geographical Analysis" description="Distances and coverage are computed in PostGIS as straight lines on the earth's surface." />
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <MetricCard label="District area" value={district.data ? `${decimal(district.data.area_km2, 1)} km²` : '–'} note={scenario.district.state} />
         <MetricCard label={`Voters within ${radius} km of a site`} value={percent(current?.covered_share)} note={current && `${integer(current.covered_voters)} of ${integer(current.voters)}`} />
@@ -107,6 +108,23 @@ export default function Geography() {
         <Tabs label="Tables" value={tab} onChange={setTab} tabs={[['coverage', 'Coverage by zone'], ...(allocation.data ? [['plan', 'Zone assignments']] : [])]} />
         {tab === 'plan' && allocation.data ? <AssignmentTable assignments={allocation.data.assignments} /> : <Loadable request={current ? { data: current } : coverage}>{(c) => <CoverageTable zones={c.zones} />}</Loadable>}
       </Card>
+    </>
+  )
+}
+
+const VIEWS = {
+  scenario: ["Scenario map", "Distances and coverage are computed in PostGIS as straight lines on the earth's surface."],
+  state: ['Andhra Pradesh', 'Published polling station positions and the villages and towns they serve.'],
+}
+
+export default function Geography() {
+  const [params, setParams] = useSearchParams()
+  const view = params.get('view') === 'state' ? 'state' : 'scenario'
+  return (
+    <>
+      <PageHeader title="Geographical Analysis" description={VIEWS[view][1]} />
+      <Tabs label="Maps" tabs={Object.entries(VIEWS).map(([key, [label]]) => [key, label])} value={view} onChange={(key) => setParams(key === 'state' ? { view: key } : {})} />
+      {view === 'state' ? <StateMap state="Andhra Pradesh" /> : <ScenarioMap />}
     </>
   )
 }

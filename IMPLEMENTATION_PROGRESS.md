@@ -236,3 +236,10 @@ or declined there. The sign-in page keeps the three roles.
 The street map is no longer greyed and is drawn at whole zoom steps, so it is sharp. The map has buttons for
 returning to the district and for its layers, and it stays over India. Checked on the Docker stack
 with the real OpenStreetMap service, on desktop and phone widths.
+
+### Addition: Andhra Pradesh map
+
+The *Andhra Pradesh* tab under **Geographical Analysis** shows 31,173 published polling stations at 19,864 places,
+13,088 voter zones and 76 stand-ins. A click on a dot opens its details. Planners can turn a constituency into a
+scenario. Positions are those of 2017 and exist for 146 of 175 constituencies; voter numbers for each zone are
+estimates. Sources and limits: `backend/app/data/README.md`.

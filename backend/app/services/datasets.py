@@ -136,7 +136,10 @@ def create_version(
         )
     db.flush()
     if not resources.norms(db, scenario.id):
-        resources.create_defaults(db, scenario.id, sum(z.voters for z in zones), len(candidates))
+        largest = max((c.capacity for c in candidates), default=0)
+        resources.create_defaults(
+            db, scenario.id, sum(z.voters for z in zones), len(candidates), largest_site=largest
+        )
     if not db.scalar(select(SolverConfiguration.id).where(SolverConfiguration.scenario_id == scenario.id)):
         db.add(SolverConfiguration(scenario_id=scenario.id, name="Standard"))
     db.flush()

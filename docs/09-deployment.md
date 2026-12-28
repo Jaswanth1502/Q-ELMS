@@ -67,6 +67,8 @@ A run whose worker dies is put back in the queue after 90 seconds and marked fai
 * `/api/docs` is public and describes the API, without data. Block the path in the proxy if that is unwanted.
 * Heavy use of the background map must respect the
   [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/); the address is in
-  `frontend/src/components/map/MapPanel.jsx` and in the content security policy in `frontend/nginx.conf`.
+  `frontend/src/components/map/MapFrame.jsx` and in the content security policy in `frontend/nginx.conf`.
   OpenStreetMap recognises the application by its `Referer` header, so keep the referrer policy in that file.
+* The seed loads the Andhra Pradesh stations and villages from `backend/app/data/`. The licences are listed there; the
+  station positions come from a collection that states no licence, so check this before any public release.
 * The map cannot be moved away from India. The limits are `INDIA` in the same map file.
