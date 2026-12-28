@@ -68,9 +68,16 @@ def build_problem(db: Session, dataset_id: int, config: dict, supply: dict) -> P
     distance = geography.distance_matrix(db, dataset_id)
     try:
         return Problem(
-            zones=tuple(Zone(z.id, z.voters) for z in zones),
+            zones=tuple(Zone(z.id, z.voters, z.code) for z in zones),
             sites=tuple(
-                Site(c.id, c.capacity, c.operating_cost, c.risk_level == RiskLevel.HIGH, c.is_accessible)
+                Site(
+                    c.id,
+                    c.capacity,
+                    c.operating_cost,
+                    c.risk_level == RiskLevel.HIGH,
+                    c.is_accessible,
+                    c.code,
+                )
                 for c in sites
             ),
             distance_m=tuple(tuple(distance[z.id, c.id] for c in sites) for z in zones),

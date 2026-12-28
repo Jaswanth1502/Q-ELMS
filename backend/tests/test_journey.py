@@ -94,7 +94,8 @@ def test_infeasible_configuration_is_reported_by_every_solver(live, pilot):
                   json={**FAST, "name": "Impossible", "max_distance_km": 0.01})["id"]  # fmt: skip
     for solver in ("classical", "quantum", "hybrid"):
         run = solve(live, scenario, strict, solver)
-        assert run["status"] == "infeasible" and "within 10 m" in run["message"]
+        assert run["status"] == "infeasible" and "Zone Z001 " in run["message"]
+        assert "within 10 m" in run["message"]
         result = live("GET", f"/runs/{run['id']}/result")
         assert not result["is_feasible"] and result["objective_total"] is None and result["violations"]
         assert live("GET", f"/runs/{run['id']}/allocation")["stations"] == []

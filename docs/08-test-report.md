@@ -19,7 +19,7 @@ Run on 2026-12-28 with Python 3.13, Node 22 and PostgreSQL 16 with PostGIS 3.4 (
 
 | Suite | Passed | Failed |
 |---|---|---|
-| Backend (Pytest) | 160 | 0 |
+| Backend (Pytest) | 161 | 0 |
 | Frontend (Vitest) | 20 | 0 |
 | Browser (Playwright) | 6 | 0 |
 

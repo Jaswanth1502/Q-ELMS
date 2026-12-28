@@ -52,19 +52,19 @@ def validate(problem: Problem, solution: Solution) -> list[Violation]:
                 return [Violation("C9", f"Invalid {r} quantity {units!r} at position {j}")]
             if units and j not in solution.open_sites:
                 found.append(
-                    Violation("C9", f"{units} {r} units at closed site {problem.sites[j].id}", units)
+                    Violation("C9", f"{units} {r} units at closed site {problem.sites[j].label}", units)
                 )
 
     for i, j in enumerate(solution.assignment):
         zone = problem.zones[i]
         if j is None:
-            found.append(Violation("C1", f"Zone {zone.id} has no station"))
+            found.append(Violation("C1", f"Zone {zone.label} has no station"))
             continue
         if j not in solution.open_sites:
-            found.append(Violation("C2", f"Zone {zone.id} uses closed site {problem.sites[j].id}"))
+            found.append(Violation("C2", f"Zone {zone.label} uses closed site {problem.sites[j].label}"))
         excess = problem.distance_m[i][j] - p.max_distance_m
         if excess > 0:
-            found.append(Violation("C4", f"Zone {zone.id} is {excess} m beyond the travel limit", excess))
+            found.append(Violation("C4", f"Zone {zone.label} is {excess} m beyond the travel limit", excess))
 
     loads = solution.loads(problem)
     for j in sorted(solution.open_sites):
@@ -73,22 +73,24 @@ def validate(problem: Problem, solution: Solution) -> list[Violation]:
             found.append(
                 Violation(
                     "C3",
-                    f"Site {site.id} serves {loads[j]} voters, capacity {site.capacity}",
+                    f"Site {site.label} serves {loads[j]} voters, capacity {site.capacity}",
                     loads[j] - site.capacity,
                 )
             )
         if p.require_accessible and not site.accessible:
-            found.append(Violation("C10", f"Site {site.id} is not accessible"))
+            found.append(Violation("C10", f"Site {site.label} is not accessible"))
         for r in RESOURCES:
             units, needed = solution.units(r).get(j, 0), problem.required_units(r, j, loads[j])
             limit = problem.resources[r].max_per_station
             if units < needed:
                 found.append(
-                    Violation("C6", f"Site {site.id} has {units} {r} units, needs {needed}", needed - units)
+                    Violation(
+                        "C6", f"Site {site.label} has {units} {r} units, needs {needed}", needed - units
+                    )
                 )
             if units > limit:
                 found.append(
-                    Violation("C7", f"Site {site.id} has {units} {r} units, limit {limit}", units - limit)
+                    Violation("C7", f"Site {site.label} has {units} {r} units, limit {limit}", units - limit)
                 )
 
     count = len(solution.open_sites)
@@ -118,7 +120,7 @@ def necessary_conditions(problem: Problem) -> list[Violation]:
             found.append(
                 Violation(
                     "C4",
-                    f"Zone {zone.id} has no permitted site within {p.max_distance_m} m "
+                    f"Zone {zone.label} has no permitted site within {p.max_distance_m} m "
                     f"that can hold its {zone.voters} voters",
                 )
             )

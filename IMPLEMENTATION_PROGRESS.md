@@ -178,7 +178,7 @@ This file was written at the end from the commit history and the recorded test r
 | **Files created** | `backend/scripts/`: api_latency.py; `docs/`: 08-test-report.md |
 | **Files modified** | `frontend/`: nginx.conf; `docs/`: 06-benchmark-results.md; `docs/results/`: benchmark.jsonl |
 | **Commands executed** | `pytest`, `npm test`, `npm run e2e`, `python scripts/api_latency.py`, `pg_dump`, `pg_restore` |
-| **Tests executed** | 160 backend, 20 frontend and 6 browser tests; `npm audit`, `pip-audit` |
+| **Tests executed** | 161 backend, 20 frontend and 6 browser tests; `npm audit`, `pip-audit` |
 | **Test results** | All passed; no known vulnerabilities |
 | **Outstanding issues** | One deprecation warning from a test dependency. No load test beyond 10 parallel requests |
 | **Next milestone** | Stage 12 |

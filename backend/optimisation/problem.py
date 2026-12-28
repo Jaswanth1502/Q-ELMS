@@ -18,6 +18,12 @@ PAISE = 100
 class Zone:
     id: int
     voters: int
+    code: str = ""
+
+    @property
+    def label(self) -> str:
+        """How messages name the zone."""
+        return self.code or str(self.id)
 
 
 @dataclass(frozen=True)
@@ -27,6 +33,12 @@ class Site:
     fixed_cost: float
     high_risk: bool = False
     accessible: bool = True
+    code: str = ""
+
+    @property
+    def label(self) -> str:
+        """How messages name the site."""
+        return self.code or str(self.id)
 
 
 @dataclass(frozen=True)
@@ -174,9 +186,14 @@ class Problem:
     @cached_property
     def checksum(self) -> str:
         """Identifies the instance. Results are comparable only when their checksums match."""
+
+        def data(item: Zone | Site) -> dict:
+            # The code is only a name, so it does not change the instance.
+            return {key: value for key, value in asdict(item).items() if key != "code"}
+
         payload = {
-            "zones": [asdict(z) for z in self.zones],
-            "sites": [asdict(s) for s in self.sites],
+            "zones": [data(z) for z in self.zones],
+            "sites": [data(s) for s in self.sites],
             "distance_m": self.distance_m,
             "resources": {r: asdict(self.resources[r]) for r in RESOURCES},
             "params": asdict(self.params),

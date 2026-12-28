@@ -155,3 +155,12 @@ def test_checksum_changes_with_any_input(problem):
 def test_invalid_data_is_rejected(change):
     with pytest.raises(ValueError):
         make_problem(**change)
+
+
+def test_messages_use_codes_and_codes_do_not_change_the_instance(problem):
+    named = dataclasses.replace(
+        problem, zones=tuple(dataclasses.replace(z, code=f"Z{z.id:03}") for z in problem.zones)
+    )
+    assert named.checksum == problem.checksum
+    unserved = with_minimal_resources(named, [0, 0, None])
+    assert [v.message for v in validate(named, unserved)] == ["Zone Z003 has no station"]
