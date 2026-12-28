@@ -1,11 +1,13 @@
 import { useDeferredValue, useState } from 'react'
 import { NeedsData, PageHeader } from '../components/layout/PageHeader'
+import { StateMap } from '../components/map/StateMap'
 import { MapPanel } from '../components/map/MapPanel'
 import { Card, Facts, MetricCard } from '../components/ui/Card'
 import { DataTable } from '../components/ui/DataTable'
 import { ErrorState, Loadable, Notice, Skeleton } from '../components/ui/Feedback'
 import { CheckField, RangeField, SelectField } from '../components/ui/Field'
 import { Tabs } from '../components/ui/Tabs'
+import { useSearchParams } from 'react-router-dom'
 import { useApi } from '../hooks/useApi'
 import { api } from '../services/api'
 import { useScenario } from '../state/scenario'
@@ -33,11 +35,10 @@ function AssignmentTable({ assignments }) {
   )
 }
 
-export default function Geography() {
+function ScenarioMap() {
   const { scenario } = useScenario()
   const [radius, setRadius] = useState(5)
   const [accessible, setAccessible] = useState(false)
-  const [layers, setLayers] = useState({ zones: true, candidates: true, plan: true })
   const [runId, setRunId] = useState(null)
   const [tab, setTab] = useState('coverage')
   const settled = useDeferredValue(radius)
@@ -55,16 +56,14 @@ export default function Geography() {
   const plan = plans.find((r) => r.id === runId) ?? cheapestPlan(plans)
   const allocation = useApi(plan && ['allocation', plan.id], () => api.allocation(plan.id))
 
-  if (!dataset) return <><PageHeader title="Geographical Analysis" /><NeedsData scenario={scenario} /></>
+  if (!dataset) return <NeedsData scenario={scenario} />
   const failed = [district, zones, candidates].find((r) => r.error && !r.data)
   const current = shown?.dataset_id === dataset ? shown : null
   const uncovered = new Set((current?.zones ?? []).filter((z) => !z.candidates_in_range).map((z) => z.zone_id))
-  const drawn = layers.plan ? allocation.data : null
-  const toggle = (name) => (value) => setLayers({ ...layers, [name]: value })
+  const drawn = allocation.data
 
   return (
     <>
-      <PageHeader title="Geographical Analysis" description="Distances and coverage are computed in PostGIS as straight lines on the earth's surface." />
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <MetricCard label="District area" value={district.data ? `${decimal(district.data.area_km2, 1)} km²` : '–'} note={scenario.district.state} />
         <MetricCard label={`Voters within ${radius} km of a site`} value={percent(current?.covered_share)} note={current && `${integer(current.covered_voters)} of ${integer(current.voters)}`} />
@@ -75,7 +74,7 @@ export default function Geography() {
         <Card padded={false} title="District map" className="xl:col-span-3" note={drawn && plan ? `Plan of run ${plan.id}, ${SOLVERS[plan.solver_type].label}` : 'Dataset locations'}>
           {failed ? <ErrorState error={failed.error} onRetry={failed.reload} /> : !(district.data && zones.data && candidates.data) ? <Skeleton rows={9} className="p-4" /> : (
             <MapPanel height={540} boundary={district.data.boundary} uncovered={uncovered}
-              zones={layers.zones ? zones.data : []} candidates={layers.candidates ? candidates.data : []}
+              zones={zones.data} candidates={candidates.data}
               stations={drawn?.stations} assignments={drawn?.assignments} />
           )}
         </Card>
@@ -86,16 +85,13 @@ export default function Geography() {
               <CheckField label="Accessible sites only" checked={accessible} onChange={setAccessible} />
             </div>
           </Card>
-          <Card title="Layers">
+          <Card title="Station plan">
             <div className="flex flex-col gap-3">
-              <CheckField label="Demand zones" checked={layers.zones} onChange={toggle('zones')} />
-              <CheckField label="Candidate sites" checked={layers.candidates} onChange={toggle('candidates')} />
-              <CheckField label="Station plan" checked={layers.plan} disabled={!plan} onChange={toggle('plan')} />
               {plan ? (
                 <SelectField label="Plan" value={plan.id} onChange={(v) => setRunId(Number(v))}
                   options={plans.map((r) => [r.id, `Run ${r.id}, ${r.solver_type}${r.scope === 'subproblem' ? ' (part)' : ''}`])} />
               ) : <p className="text-[13px] text-muted">No feasible plan exists for this dataset yet.</p>}
-              {plan?.scope === 'subproblem' && layers.plan && <Notice tone="warning">This run solved only part of the district.</Notice>}
+              {plan?.scope === 'subproblem' && <Notice tone="warning">This run solved only part of the district.</Notice>}
             </div>
           </Card>
           {drawn && plan && (
@@ -112,6 +108,23 @@ export default function Geography() {
         <Tabs label="Tables" value={tab} onChange={setTab} tabs={[['coverage', 'Coverage by zone'], ...(allocation.data ? [['plan', 'Zone assignments']] : [])]} />
         {tab === 'plan' && allocation.data ? <AssignmentTable assignments={allocation.data.assignments} /> : <Loadable request={current ? { data: current } : coverage}>{(c) => <CoverageTable zones={c.zones} />}</Loadable>}
       </Card>
+    </>
+  )
+}
+
+const VIEWS = {
+  scenario: ["Scenario map", "Distances and coverage are computed in PostGIS as straight lines on the earth's surface."],
+  state: ['Andhra Pradesh', 'Published polling station positions and the villages and towns they serve.'],
+}
+
+export default function Geography() {
+  const [params, setParams] = useSearchParams()
+  const view = params.get('view') === 'state' ? 'state' : 'scenario'
+  return (
+    <>
+      <PageHeader title="Geographical Analysis" description={VIEWS[view][1]} />
+      <Tabs label="Maps" tabs={Object.entries(VIEWS).map(([key, [label]]) => [key, label])} value={view} onChange={(key) => setParams(key === 'state' ? { view: key } : {})} />
+      {view === 'state' ? <StateMap state="Andhra Pradesh" /> : <ScenarioMap />}
     </>
   )
 }

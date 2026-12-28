@@ -60,7 +60,6 @@
 .leaflet-container a { color: var(--color-primary); }
 .leaflet-container .leaflet-control-attribution { font-size: 11px; }
 .leaflet-popup-content-wrapper, .leaflet-tooltip { border-radius: var(--radius-md); color: var(--color-ink); }
-.leaflet-tile-pane { filter: grayscale(0.75) opacity(0.65); }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

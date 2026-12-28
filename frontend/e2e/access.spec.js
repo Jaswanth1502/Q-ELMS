@@ -97,4 +97,10 @@ test('every page fits a phone', async ({ page }) => {
     await expect(page.getByRole('main').getByRole('status', { name: 'Loading' })).toHaveCount(0)
     expect(await page.getByRole('main').evaluate((el) => el.scrollWidth - el.clientWidth), name).toBeLessThanOrEqual(0)
   }
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await open(page, 'Geographical Analysis')
+  await page.getByRole('tab', { name: 'Andhra Pradesh' }).click()
+  await expect(page.getByRole('table', { name: 'Districts' })).toBeVisible()
+  await expect(page.getByText('Plan a constituency')).toHaveCount(0)
+  expect(await page.getByRole('main').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
 })

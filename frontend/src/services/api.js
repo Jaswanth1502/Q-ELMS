@@ -50,6 +50,9 @@ export const api = {
   activateDataset: (id) => post(`/datasets/${id}/activate`),
   deleteDataset: (id) => remove(`/datasets/${id}`),
 
+  pollingMap: (state) => get(`/states/${encodeURIComponent(state)}/polling-map`),
+  pollingSite: (id) => get(`/polling-sites/${id}`),
+  planConstituency: (state, number, body) => post(`/states/${encodeURIComponent(state)}/constituencies/${number}/scenario`, body),
   coverage: (scenarioId, params) => get(`/scenarios/${scenarioId}/coverage`, params),
   allocation: (runId) => get(`/runs/${runId}/allocation`),
 

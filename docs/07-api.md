@@ -81,6 +81,9 @@ interactively at `/api/docs` (that page loads its viewer from a public CDN).
 |---|---|---|
 | `GET` | `/scenarios/{scenario_id}/coverage` | How well the candidate locations cover the voters within a radius, computed in PostGIS. |
 | `GET` | `/runs/{run_id}/allocation` | Run Allocation |
+| `GET` | `/states/{state}/polling-map` | Published polling station positions and voter zones of a whole state. |
+| `GET` | `/polling-sites/{site_id}` | Polling Site |
+| `POST` | `/states/{state}/constituencies/{number}/scenario` | Create a scenario from the published polling stations of one assembly constituency. |
 
 ## Resources
 

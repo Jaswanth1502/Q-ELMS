@@ -16,8 +16,10 @@ About ten minutes. The home page at `/` explains the application to visitors. Si
    sampled states. The page compares feasible samples with random guessing and names the simulator.
 6. **Results and Comparison.** The three runs share one instance. CP-SAT is the baseline. The quantum run is
    marked *Part only* when it covered one area, and is then not ranked. Select a row to see its constraint check.
-7. **Geographical Analysis.** The map shows the lowest-cost plan. Move the coverage radius, switch layers and
+7. **Geographical Analysis.** The map shows the lowest-cost plan. Move the coverage radius, switch layers with the button on the map and
    open *Zone assignments*.
+   The *Andhra Pradesh* tab shows the published polling stations: choose a district, click a dot, or turn a
+   constituency into a scenario.
 8. **Reports and Exports.** Download the PDF report, the workbook or the GeoJSON map. The export history keeps
    the checksum of each file.
 9. **Dashboard.** All workflow steps are now marked as done.
@@ -43,3 +45,4 @@ Two more things worth showing:
 * [Quantum Control Centre](screenshots/7-quantum.png)
 * [Results and Comparison](screenshots/8-results.png)
 * [Reports and Exports](screenshots/9-reports.png)
+* [Andhra Pradesh map](screenshots/10-andhra-pradesh.png)

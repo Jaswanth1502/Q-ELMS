@@ -23,7 +23,7 @@ export function Sidebar({ open, onNavigate }) {
           ))}
         </ul>
       </nav>
-      <p className="border-t border-line px-4 py-3 text-[11px] text-muted">Synthetic data. Quantum circuits run on a simulator.</p>
+      <p className="border-t border-line px-4 py-3 text-[11px] text-muted">Voter numbers are synthetic or estimated. Quantum circuits run on a simulator.</p>
     </aside>
   )
 }

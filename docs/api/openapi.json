@@ -1572,6 +1572,172 @@
     }
    }
   },
+  "/api/v1/states/{state}/polling-map": {
+   "get": {
+    "tags": [
+     "Geography"
+    ],
+    "summary": "Polling Map",
+    "description": "Published polling station positions and voter zones of a whole state.",
+    "operationId": "polling_map_api_v1_states__state__polling_map_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "state",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "State"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Polling Map Api V1 States  State  Polling Map Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/polling-sites/{site_id}": {
+   "get": {
+    "tags": [
+     "Geography"
+    ],
+    "summary": "Polling Site",
+    "operationId": "polling_site_api_v1_polling_sites__site_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "site_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Site Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Polling Site Api V1 Polling Sites  Site Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/states/{state}/constituencies/{number}/scenario": {
+   "post": {
+    "tags": [
+     "Geography"
+    ],
+    "summary": "Plan Constituency",
+    "description": "Create a scenario from the published polling stations of one assembly constituency.",
+    "operationId": "plan_constituency_api_v1_states__state__constituencies__number__scenario_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "state",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "State"
+      }
+     },
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Number"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlanConstituencyIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScenarioOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/scenarios/{scenario_id}/resources": {
    "get": {
     "tags": [
@@ -4111,6 +4277,27 @@
      "total"
     ],
     "title": "Page[RunOut]"
+   },
+   "PlanConstituencyIn": {
+    "properties": {
+     "election_id": {
+      "type": "integer",
+      "title": "Election Id"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Name"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "election_id",
+     "name"
+    ],
+    "title": "PlanConstituencyIn"
    },
    "PreviewIn": {
     "properties": {

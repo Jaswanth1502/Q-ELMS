@@ -35,8 +35,8 @@ MEDIA_TYPES = {
 }
 SLATE, PALE, BORDER = colors.HexColor("#354255"), colors.HexColor("#F7F8FA"), colors.HexColor("#E3E6EA")
 NOTICE = (
-    "All data is synthetic. Quantum circuits were executed on a classical simulator (Qiskit Aer), "
-    "not on quantum hardware."
+    "Voter numbers are synthetic or estimated. Quantum circuits were executed on a classical simulator "
+    "(Qiskit Aer), not on quantum hardware."
 )
 STATION_COLUMNS = [
     ("Code", "code"), ("Location", "name"), ("Building", "building_type"), ("Risk", "risk_level"),

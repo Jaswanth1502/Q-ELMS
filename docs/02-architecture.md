@@ -21,6 +21,7 @@ nginx ── static files ──► FastAPI (app.main)
 | Routes | `app/api/v1/` | HTTP, access control, status codes. No SQL and no solver code. |
 | Schemas | `app/schemas.py` | Pydantic request validation and response shapes |
 | Services | `app/services/` | Business rules, dataset generation and validation, run orchestration, reports |
+| Published places | `app/services/states.py`, `app/data/` | Loads real stations and villages of a state into `polling_sites` and `voter_places`, serves the state map, and turns a constituency into a dataset |
 | Repositories | `app/repositories/` | Queries, including PostGIS functions |
 | Models | `app/models/` | SQLAlchemy tables |
 | Jobs | `app/jobs/worker.py` | Separate process that claims queued runs from the database |

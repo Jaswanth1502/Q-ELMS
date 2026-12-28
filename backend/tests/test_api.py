@@ -1,10 +1,14 @@
 """Each API module: behaviour, validation and access control."""
 
+import json
+
 import pytest
+from sqlalchemy import select
 
 from app.core.config import get_settings
-from app.models import District, Election, User
+from app.models import District, Election, PollingSite, User
 from app.models.enums import RoleName
+from app.services import resources, states
 from tests.conftest import Api
 
 ZONES = (
@@ -331,3 +335,73 @@ def test_scenario_without_data_gives_clear_errors(api, make_scenario):
 def test_error_shape(api):
     error = api("GET", "/runs/999999", 404)["error"]
     assert error == {"code": "not_found", "message": "Run not found.", "details": None}
+
+
+# Real polling stations ---------------------------------------------------------------------
+
+
+@pytest.fixture
+def small_state(db, tmp_path):
+    """A two-district state in the format of app/data, loaded next to the real figures of Andhra Pradesh."""
+
+    def square(west):
+        return [[west, 16.0], [west + 1, 16.0], [west + 1, 17.0], [west, 17.0], [west, 16.0]]
+
+    districts = [{"name": n, "electors": 5000, "boundary": square(w)} for n, w in (("One", 80), ("Two", 81))]
+    (tmp_path / "state.json").write_text(json.dumps({"state": "Andhra Pradesh", "districts": districts}))
+    (tmp_path / "places.csv").write_text(
+        "id,name,district,latitude,longitude,source\n1,Alpha,One,16.5,80.5,gazetteer\n"
+        "2,Beta,One,16.52,80.52,station\n3,Gamma,Two,16.5,81.5,gazetteer\n"
+    )
+    (tmp_path / "stations.csv").write_text(
+        "constituency_number,constituency,station,name,district,latitude,longitude,place\n"
+        "7,North,1,School A,One,16.501,80.501,1\n7,North,2,School A,One,16.501,80.501,1\n"
+        "7,North,3,Hall B,One,16.52,80.52,2\n7,North,4,Hall C,One,16.53,80.53,2\n,,,,Two,16.5,81.5,3\n"
+    )
+    assert states.load(db, tmp_path)
+    assert not states.load(db, tmp_path)
+    db.commit()
+
+
+def test_polling_map_separates_published_positions_from_stand_ins(api, small_state):
+    board = api("GET", "/states/Andhra Pradesh/polling-map")
+    assert board["voters_per_station"] == round(37810059 / 50330) == 751
+    one, two = board["districts"]
+    assert (one["stations"], one["sites"], one["stand_ins"], one["zones"]) == (4, 3, 0, 2)
+    assert (two["stations"], two["stand_ins"], two["electors"]) == (0, 1, 5000)
+    assert sorted(s[4] for s in board["sites"]) == [0, 1, 1, 2]
+    assert [(z[4], z[5], z[6]) for z in board["zones"]] == [("Alpha", 2, 1), ("Beta", 2, 0), ("Gamma", 0, 1)]
+    assert [(c["number"], c["sites"], c["district_id"]) for c in board["constituencies"]] == [
+        (7, 3, one["id"])
+    ]
+    site = api("GET", f"/polling-sites/{board['sites'][0][0]}")
+    assert site["place"] == "Alpha" and [s["number"] for s in site["stations"]] == ["1", "2"]
+    api("GET", "/polling-sites/999999999", 404)
+    api("GET", "/states/Atlantis/polling-map", 404)
+
+
+def test_a_constituency_becomes_a_scenario_with_its_real_sites(api, client, scenario, small_state):
+    path = "/states/Andhra Pradesh/constituencies/7/scenario"
+    body = {"election_id": scenario.election_id, "name": "North plan"}
+    made = api("POST", path, 201, json=body)
+    assert (made["zones"], made["candidates"], made["voters"]) == (3, 3, 4 * 751)
+    assert made["district"]["name"] == "One" and not made["district"]["is_synthetic"]
+    sites = api("GET", f"/datasets/{made['dataset_id']}/candidates")
+    assert [s["capacity"] for s in sites] == [2400, 1200, 1200]
+    zones = api("GET", f"/datasets/{made['dataset_id']}/zones")
+    # Alpha has one site, so its voters are at the village; Beta is split between its two sites.
+    assert [(z["latitude"], z["longitude"]) for z in zones] == [(16.5, 80.5), (16.52, 80.52), (16.53, 80.53)]
+    api("POST", path, 409, json=body)
+    api("POST", path.replace("/7/", "/8/"), 404, json={**body, "name": "Other"})
+    api("POST", path, 404, json={**body, "election_id": 999999})
+    Api(client, "viewer")("POST", path, 403, json=body)
+
+
+def test_a_building_with_many_stations_can_be_served_at_full_capacity(api, db, scenario, small_state):
+    site = db.scalar(select(PollingSite).order_by(PollingSite.id))
+    site.stations = [{"number": str(n), "name": "School A"} for n in range(1, 21)]
+    db.commit()
+    body = {"election_id": scenario.election_id, "name": "Crowded"}
+    made = api("POST", "/states/Andhra Pradesh/constituencies/7/scenario", 201, json=body)
+    limits = {kind.value: norm.max_per_station for kind, norm in resources.norms(db, made["id"]).items()}
+    assert limits == {"staff": 80, "evm": 20, "security": 18}

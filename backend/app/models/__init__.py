@@ -15,7 +15,16 @@ from app.models.optimisation import (
     StaffAllocation,
     VoterAssignment,
 )
-from app.models.planning import CandidateLocation, DemandZone, District, Election, Scenario, ScenarioDataset
+from app.models.planning import (
+    CandidateLocation,
+    DemandZone,
+    District,
+    Election,
+    PollingSite,
+    Scenario,
+    ScenarioDataset,
+    VoterPlace,
+)
 from app.models.resources import (
     INVENTORY_MODELS,
     EvmInventory,
@@ -31,6 +40,8 @@ __all__ = [
     "CandidateLocation",
     "DemandZone",
     "District",
+    "PollingSite",
+    "VoterPlace",
     "Election",
     "EvmAllocation",
     "EvmInventory",

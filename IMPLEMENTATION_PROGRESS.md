@@ -8,7 +8,7 @@ and adjust `frontend/src/styles/tokens.css` and the shared components where they
 **Outstanding issues**
 
 1. The mockup and the Nagare screenshot were not supplied, so the design follows the written rules only.
-2. The background map was not seen with real tiles, because the build environment blocks OpenStreetMap.
+2. The street map needs internet access to OpenStreetMap. It was checked with the real service on 28 December 2026.
 3. The quantum part is simulated and shows no advantage over CP-SAT. See `docs/06-benchmark-results.md`.
 4. QAOA with slack qubits performs about as well as random guessing. See `docs/05-mathematical-model.md`.
 5. The repository started empty. `main` was created from the finished work with the user's approval on 28 December 2026.
@@ -230,3 +230,16 @@ This file was written at the end from the commit history and the recorded test r
 The role choice was removed from the sign-up page and its API, at the user's request. Administrators add planners
 and administrators under **Users and audit**. Requests made before this change are kept and can still be approved
 or declined there. The sign-in page keeps the three roles.
+
+### Change: full-colour street map
+
+The street map is no longer greyed and is drawn at whole zoom steps, so it is sharp. The map has buttons for
+returning to the district and for its layers, and it stays over India. Checked on the Docker stack
+with the real OpenStreetMap service, on desktop and phone widths.
+
+### Addition: Andhra Pradesh map
+
+The *Andhra Pradesh* tab under **Geographical Analysis** shows 31,173 published polling stations at 19,864 places,
+13,088 voter zones and 76 stand-ins. A click on a dot opens its details. Planners can turn a constituency into a
+scenario. Positions are those of 2017 and exist for 146 of 175 constituencies; voter numbers for each zone are
+estimates. Sources and limits: `backend/app/data/README.md`.

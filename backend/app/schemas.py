@@ -129,6 +129,11 @@ class ScenarioCreate(Input):
     description: str = Field(default="", max_length=2000)
 
 
+class PlanConstituencyIn(Input):
+    election_id: int
+    name: Name
+
+
 class ScenarioUpdate(Input):
     name: Name | None = None
     description: str | None = Field(default=None, max_length=2000)

@@ -51,6 +51,39 @@ class District(Base, TimestampMixin):
     state: Mapped[str] = mapped_column(String(120))
     is_synthetic: Mapped[bool] = mapped_column(default=True, server_default="true")
     boundary: Mapped[WKBElement] = mapped_column(Geography("POLYGON", srid=4326, spatial_index=False))
+    electors: Mapped[int | None]  # From the electoral roll; only known for real districts.
+
+
+class VoterPlace(Base, TimestampMixin):
+    """A real village or town whose voters use the polling sites linked to it."""
+
+    __tablename__ = "voter_places"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    district_id: Mapped[int] = mapped_column(ForeignKey("districts.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    # False when no gazetteer entry was near and the position of the station itself is used.
+    from_gazetteer: Mapped[bool]
+    location: Mapped[WKBElement] = mapped_column(Geography("POINT", srid=4326, spatial_index=False))
+
+
+class PollingSite(Base, TimestampMixin):
+    """One building with its polling stations, or a town that stands in for an unpublished position."""
+
+    __tablename__ = "polling_sites"
+    __table_args__ = (
+        CheckConstraint(
+            "(constituency_number IS NULL) = (stations = '[]'::jsonb)", name="official_has_stations"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    district_id: Mapped[int] = mapped_column(ForeignKey("districts.id", ondelete="CASCADE"), index=True)
+    place_id: Mapped[int] = mapped_column(ForeignKey("voter_places.id", ondelete="CASCADE"), index=True)
+    constituency_number: Mapped[int | None] = mapped_column(index=True)
+    constituency: Mapped[str | None] = mapped_column(String(120))
+    stations: Mapped[list] = mapped_column(JSONB, default=list)  # [{"number": "12", "name": "..."}]
+    location: Mapped[WKBElement] = mapped_column(Geography("POINT", srid=4326, spatial_index=False))
 
 
 class Scenario(Base, TimestampMixin):
