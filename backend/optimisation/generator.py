@@ -173,13 +173,23 @@ def generate(
     while len(anchors) < params.candidate_count:
         anchors.append(rng.choices(zones, weights=[z.voters for z in zones])[0])
 
+    positions = [near(a.latitude, a.longitude, 0.5) for a in anchors]
+    # Voters who live nearest to each site. Sites are sized for at least this demand, so capacity
+    # follows population and the data is not infeasible by accident.
+    demand = [0] * len(positions)
+    for z in zones:
+        nearest = min(
+            range(len(positions)), key=lambda j: haversine_m(z.latitude, z.longitude, *positions[j])
+        )
+        demand[nearest] += z.voters
+
     candidates = []
     for j, anchor in enumerate(anchors):
-        lat, lon = near(anchor.latitude, anchor.longitude, 0.5)
+        lat, lon = positions[j]
         building = rng.choice(list(BUILDINGS))
         low, high = BUILDINGS[building]
         capacity = round(rng.uniform(low, high) * params.mean_voters / 900 / 50) * 50
-        capacity = max(100, capacity)
+        capacity = max(100, capacity, math.ceil(1.05 * demand[j] / 50) * 50)
         candidates.append(
             CandidateData(
                 code=f"P{j + 1:03d}",

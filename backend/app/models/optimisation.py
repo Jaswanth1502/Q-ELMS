@@ -50,7 +50,7 @@ class SolverConfiguration(Base, TimestampMixin):
     target_utilisation: Mapped[float] = mapped_column(default=0.75)
 
     # Constraints
-    max_distance_km: Mapped[float] = mapped_column(default=8.0)
+    max_distance_km: Mapped[float] = mapped_column(default=10.0)
     min_stations: Mapped[int] = mapped_column(default=1)
     max_stations: Mapped[int | None]
     require_accessible: Mapped[bool] = mapped_column(default=False)

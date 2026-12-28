@@ -241,7 +241,7 @@ class ConfigurationIn(Input):
     cost_per_voter_km: float = Field(default=6.0, ge=0, le=1000)
     imbalance_cost_per_voter: float = Field(default=1.0, ge=0, le=1000)
     target_utilisation: float = Field(default=0.75, gt=0, le=1)
-    max_distance_km: float = Field(default=8.0, gt=0, le=200)
+    max_distance_km: float = Field(default=10.0, gt=0, le=200)
     min_stations: int = Field(default=1, ge=1, le=100)
     max_stations: int | None = Field(default=None, ge=1, le=100)
     require_accessible: bool = False

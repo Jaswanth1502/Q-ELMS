@@ -93,3 +93,9 @@ def test_cancellation_stops_the_solver():
         make_instance(80, 30), ClassicalConfig(time_limit_seconds=30, workers=2), cancelled=cancelled
     )
     assert result.status == "cancelled" and result.seconds < 5
+
+
+def test_generated_districts_are_feasible_when_every_zone_has_a_site_in_range():
+    for seed in range(8):
+        problem = make_instance(30, 12, seed=seed, max_distance_m=30_000)
+        assert solve(problem, ClassicalConfig(time_limit_seconds=2)).solution is not None, seed

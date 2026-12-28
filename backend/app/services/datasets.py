@@ -187,7 +187,7 @@ def validate(db: Session, dataset: ScenarioDataset) -> ScenarioDataset:
         .where(SolverConfiguration.scenario_id == dataset.scenario_id)
         .order_by(SolverConfiguration.id)
     )
-    radius_km = config.max_distance_km if config else 8.0
+    radius_km = config.max_distance_km if config else 10.0
     voters, zone_count, largest = db.execute(
         select(
             func.coalesce(func.sum(DemandZone.voters), 0), func.count(), func.max(DemandZone.voters)
