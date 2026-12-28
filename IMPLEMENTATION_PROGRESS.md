@@ -11,7 +11,7 @@ and adjust `frontend/src/styles/tokens.css` and the shared components where they
 2. The background map was not seen with real tiles, because the build environment blocks OpenStreetMap.
 3. The quantum part is simulated and shows no advantage over CP-SAT. See `docs/06-benchmark-results.md`.
 4. QAOA with slack qubits performs about as well as random guessing. See `docs/05-mathematical-model.md`.
-5. The repository had no `main` branch, so the work is on `claude/project-thread-ftjixm` without a pull request.
+5. The repository started empty. `main` was created from the finished work with the user's approval on 28 December 2026.
 
 This file was written at the end from the commit history and the recorded test runs, not during each stage.
 
