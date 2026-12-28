@@ -30,7 +30,7 @@ export function AuthProvider({ children }) {
       expired,
       canEdit: user?.role === 'admin' || user?.role === 'planner',
       isAdmin: user?.role === 'admin',
-      login: async (username, password) => enter(await api.login({ username, password })),
+      login: async (credentials) => enter(await api.login(credentials)),
       signup: async (account) => enter(await api.signup(account)),
       logout: () => {
         session.clear()

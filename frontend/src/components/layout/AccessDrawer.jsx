@@ -5,16 +5,17 @@ import { useForm } from '../../hooks/useForm'
 import { api } from '../../services/api'
 import { useAuth } from '../../state/auth'
 import { dateTime, title } from '../../utils/format'
+import { ROLES, roleLabel } from '../../utils/roles'
 import { text, username } from '../../utils/validation'
 import { Button } from '../ui/Button'
 import { DataTable } from '../ui/DataTable'
 import { Drawer } from '../ui/Dialog'
-import { Loadable } from '../ui/Feedback'
+import { Loadable, Notice } from '../ui/Feedback'
 import { SelectField, TextField } from '../ui/Field'
 import { StatusBadge } from '../ui/StatusBadge'
 import { Tabs } from '../ui/Tabs'
 
-const ROLES = [['viewer', 'Viewer'], ['planner', 'Planner'], ['admin', 'Administrator']]
+const OPTIONS = ROLES.map((r) => [r.key, r.label])
 const BLANK = { username: '', full_name: '', password: '', role: 'viewer' }
 
 function Users() {
@@ -36,13 +37,21 @@ function Users() {
   const field = (name) => ({ value: form.values[name], error: form.errors[name], onChange: (v) => form.set(name, v) })
   return (
     <div className="flex flex-col gap-4 pt-4">
+      {users.data?.filter((u) => u.requested_role).map((u) => (
+        <Notice key={u.id} title={`${u.full_name} (${u.username}) asks for ${roleLabel(u.requested_role).toLowerCase()} access`}>
+          <span className="mt-2 flex gap-2">
+            <Button size="sm" variant="primary" disabled={busy} aria-label={`Approve ${u.username}`} onClick={() => update(u.id, { role: u.requested_role })}>Approve</Button>
+            <Button size="sm" disabled={busy} aria-label={`Decline ${u.username}`} onClick={() => update(u.id, { role: u.role })}>Decline</Button>
+          </span>
+        </Notice>
+      ))}
       <Loadable request={users}>
         {(rows) => (
           <DataTable caption="Accounts" rows={rows} columns={[
             { key: 'username', header: 'Account', render: (u) => <><p className="font-medium">{u.full_name}</p><p className="text-muted">{u.username}</p></> },
             { key: 'role', header: 'Role', render: (u) => (
               <select aria-label={`Role of ${u.username}`} className="control h-7" value={u.role} disabled={u.id === me.id || busy} onChange={(e) => update(u.id, { role: e.target.value })}>
-                {ROLES.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                {OPTIONS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
               </select>
             ) },
             { key: 'is_active', header: 'State', render: (u) => <StatusBadge status={u.is_active ? 'active' : 'archived'} label={u.is_active ? 'Active' : 'Disabled'} /> },
@@ -57,7 +66,7 @@ function Users() {
         <TextField label="Username" autoComplete="off" {...field('username')} />
         <TextField label="Full name" autoComplete="off" {...field('full_name')} />
         <TextField label="Password" type="password" autoComplete="new-password" hint="At least 10 characters" {...field('password')} />
-        <SelectField label="Role" options={ROLES} {...field('role')} />
+        <SelectField label="Role" options={OPTIONS} {...field('role')} />
         <Button type="submit" variant="primary" busy={busy} className="justify-self-start">Add account</Button>
       </form>
     </div>

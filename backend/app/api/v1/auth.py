@@ -10,6 +10,7 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 from app.models import AuditLog, Role, User
 from app.models.enums import RoleName
 from app.schemas import (
+    AccountIn,
     AuditOut,
     LoginIn,
     Page,
@@ -24,6 +25,7 @@ from app.services import audit
 
 router = APIRouter(tags=["Authentication"])
 MAX_FAILURES, LOCK_MINUTES = 5, 5
+LABELS = {RoleName.ADMIN: "Administrator", RoleName.PLANNER: "Planner", RoleName.VIEWER: "Viewer"}
 
 
 @router.post("/auth/login", response_model=TokenOut)
@@ -42,6 +44,11 @@ def login(body: LoginIn, db: Db):
                 audit.record(db, user.id, "user.locked", "user", user.id)
             db.commit()
         raise Unauthorised("The username or password is not correct.")
+    # Only somebody who knows the password learns which role the account has.
+    if body.role and body.role != user.role.name:
+        waiting = body.role == user.requested_role
+        reason = "This role has not been approved yet." if waiting else "This account has another role."
+        raise Forbidden(f"{reason} Choose {LABELS[user.role.name]} to sign in.")
     user.failed_logins, user.locked_until, user.last_login_at = 0, None, now
     audit.record(db, user.id, "user.login", "user", user.id)
     db.commit()
@@ -56,7 +63,7 @@ def signup_status():
 
 @router.post("/auth/signup", response_model=TokenOut, status_code=201)
 def signup(body: SignUpIn, db: Db):
-    """Create a viewer account and sign in. An administrator can grant another role later."""
+    """Create a viewer account and sign in. A higher requested role waits for an administrator."""
     settings = get_settings()
     if not settings.allow_signup:
         raise Forbidden("Sign-up is switched off. Ask an administrator for an account.")
@@ -67,8 +74,10 @@ def signup(body: SignUpIn, db: Db):
     if db.scalar(recent) >= settings.signups_per_hour:
         raise TooManyRequests("Too many new accounts were created recently. Try again later.")
     user = _create(db, body, RoleName.VIEWER)
+    if body.requested_role != RoleName.VIEWER:
+        user.requested_role = body.requested_role
     user.last_login_at = datetime.now(UTC)
-    audit.record(db, user.id, "user.signup", "user", user.id)
+    audit.record(db, user.id, "user.signup", "user", user.id, requested_role=body.requested_role.value)
     db.commit()
     return {"access_token": create_access_token(user.id), "user": UserOut.model_validate(user)}
 
@@ -87,7 +96,7 @@ def _role(db, name: RoleName) -> Role:
     return db.scalars(select(Role).where(Role.name == name)).one()
 
 
-def _create(db, body: SignUpIn, role: RoleName) -> User:
+def _create(db, body: AccountIn, role: RoleName) -> User:
     if db.scalar(select(User.id).where(User.username == body.username)):
         raise Conflict("This username is already in use.")
     user = User(username=body.username, full_name=body.full_name, role=_role(db, role),
@@ -119,7 +128,7 @@ def update_user(user_id: int, body: UserUpdate, db: Db, admin: Admin):
         user.password_hash = hash_password(changes.pop("password"))
         audit.record(db, admin.id, "user.password_reset", "user", user.id)
     if "role" in changes:
-        user.role = _role(db, changes["role"])
+        user.role, user.requested_role = _role(db, changes["role"]), None
         changes["role"] = changes["role"].value
     for name in ("full_name", "is_active"):
         if name in changes:

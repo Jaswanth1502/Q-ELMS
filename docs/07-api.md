@@ -26,7 +26,7 @@ interactively at `/api/docs` (that page loads its viewer from a public CDN).
 |---|---|---|
 | `POST` | `/auth/login` | Login |
 | `GET` | `/auth/signup` | Whether visitors may create their own account on this installation. |
-| `POST` | `/auth/signup` | Create a viewer account and sign in. An administrator can grant another role later. |
+| `POST` | `/auth/signup` | Create a viewer account and sign in. A higher requested role waits for an administrator. |
 | `GET` | `/auth/me` | Me |
 | `GET` | `/users` | List Users |
 | `POST` | `/users` | Create User |

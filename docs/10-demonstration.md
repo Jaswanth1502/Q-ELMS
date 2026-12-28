@@ -32,6 +32,7 @@ Two more things worth showing:
 ## Screenshots
 
 * [Home page](screenshots/0-home.png)
+* [Sign-in page](screenshots/0-signin.png)
 * [Sign-up page](screenshots/0-signup.png)
 * [Dashboard](screenshots/1-dashboard.png)
 * [Election Scenarios](screenshots/2-scenarios.png)

@@ -53,12 +53,40 @@ def test_signup_creates_a_viewer_and_cannot_grant_a_role(client, monkeypatch):
     assert client.get("/api/v1/users", headers=headers).status_code == 403
     assert client.post("/api/v1/scenarios", json={}, headers=headers).status_code == 403
     assert signup().status_code == 409
+    assert created.json()["user"]["requested_role"] is None
 
     monkeypatch.setattr(get_settings(), "signups_per_hour", 1)
     assert signup("second.person").status_code == 429
     monkeypatch.setattr(get_settings(), "allow_signup", False)
     assert client.get("/api/v1/auth/signup").json() == {"enabled": False}
     assert signup("third.person").status_code == 403
+
+
+def test_a_requested_role_needs_an_administrator(client):
+    admin = Api(client, "admin")
+    account = {"username": "new.planner", "password": "long-enough-1"}
+
+    def login(role):
+        return client.post("/api/v1/auth/login", json={**account, "role": role})
+
+    body = {**account, "full_name": "New Planner", "requested_role": "planner"}
+    created = client.post("/api/v1/auth/signup", json=body).json()
+    user, headers = created["user"], {"Authorization": f"Bearer {created['access_token']}"}
+    assert (user["role"], user["requested_role"]) == ("viewer", "planner")
+    assert client.post("/api/v1/scenarios", json={}, headers=headers).status_code == 403
+    url = f"/api/v1/users/{user['id']}"
+    assert client.patch(url, json={"role": "planner"}, headers=headers).status_code == 403
+    refused = login("planner")
+    assert refused.status_code == 403 and "not been approved" in refused.json()["error"]["message"]
+    assert login("viewer").status_code == 200
+
+    approved = admin("PATCH", f"/users/{user['id']}", json={"role": "planner"})
+    assert (approved["role"], approved["requested_role"]) == ("planner", None)
+    assert login("planner").status_code == 200
+    assert client.post("/api/v1/scenarios", json={}, headers=headers).status_code == 422
+    # A wrong password never reveals the role of an account.
+    account["password"] = "wrong"
+    assert login("admin").status_code == login("planner").status_code == 401
 
 
 def test_every_route_except_the_public_ones_needs_a_token(client):

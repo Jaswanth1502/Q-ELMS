@@ -35,6 +35,7 @@ class Output(BaseModel):
 class LoginIn(Input):
     username: str = Field(max_length=60)
     password: str = Field(max_length=200)
+    role: RoleName | None = Field(None, description="When given, sign-in needs an account with this role.")
 
 
 class UserOut(Output):
@@ -42,6 +43,7 @@ class UserOut(Output):
     username: str
     full_name: str
     role: RoleName
+    requested_role: RoleName | None
     is_active: bool
     last_login_at: datetime | None
 
@@ -59,15 +61,19 @@ class TokenOut(Output):
     user: UserOut
 
 
-class SignUpIn(Input):
-    """Has no role on purpose: people who sign up themselves always start as viewers."""
-
+class AccountIn(Input):
     username: Annotated[str, StringConstraints(pattern=r"^[a-z0-9._-]{3,60}$")]
     full_name: Name
     password: Password
 
 
-class UserCreate(SignUpIn):
+class SignUpIn(AccountIn):
+    """People who sign up always start as viewers. A higher role is only a request to the administrators."""
+
+    requested_role: RoleName = RoleName.VIEWER
+
+
+class UserCreate(AccountIn):
     role: RoleName
 
 

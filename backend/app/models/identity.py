@@ -24,6 +24,8 @@ class User(Base, TimestampMixin):
     full_name: Mapped[str] = mapped_column(String(120))
     password_hash: Mapped[str] = mapped_column(String(255))
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id", ondelete="RESTRICT"), index=True)
+    # Asked for at sign-up; an administrator approves it by setting the role, which clears it.
+    requested_role: Mapped[RoleName | None] = mapped_column(enum_column(RoleName, "requested_role_name"))
     is_active: Mapped[bool] = mapped_column(default=True)
     failed_logins: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

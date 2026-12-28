@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { open, signIn, watchForErrors } from './helpers'
+import { chooseRole, open, signIn, watchForErrors } from './helpers'
 
 const PAGES = ['Dashboard', 'Election Scenarios', 'Dataset Management', 'Geographical Analysis', 'Resource Management',
   'Optimisation Configuration', 'Quantum Control Centre', 'Results and Comparison', 'Reports and Exports']
 
 test('a wrong password is refused', async ({ page }) => {
   await page.goto('/login')
+  await chooseRole(page, 'Viewer')
   await page.getByLabel('Username').fill('nobody')
   await page.getByLabel('Password').fill('not-the-password')
   await page.getByRole('button', { name: 'Sign in' }).click()
@@ -13,7 +14,7 @@ test('a wrong password is refused', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
 })
 
-test('a visitor signs up from the home page and gets read-only access', async ({ page }) => {
+test('a visitor asks for the planner role and gets it when an administrator approves', async ({ page }) => {
   const problems = watchForErrors(page)
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: /Plan polling stations/ })).toBeVisible()
@@ -23,6 +24,7 @@ test('a visitor signs up from the home page and gets read-only access', async ({
   }
   await page.getByRole('link', { name: 'Create an account' }).click()
   const username = `e2e.${Date.now()}`
+  await chooseRole(page, 'Planner')
   await page.getByLabel('Full name').fill('Test Visitor')
   await page.getByLabel('Username').fill(username)
   await page.getByLabel('Password', { exact: true }).fill(`pw-${username}`)
@@ -33,6 +35,24 @@ test('a visitor signs up from the home page and gets read-only access', async ({
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page.getByRole('heading', { level: 1, name: /Plan polling stations/ })).toBeVisible()
   expect(problems).toEqual([])
+
+  await signIn(page, 'admin')
+  await page.getByRole('button', { name: 'Users and audit' }).click()
+  await page.getByRole('button', { name: `Approve ${username}` }).click()
+  await expect(page.getByLabel(`Role of ${username}`)).toHaveValue('planner')
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'Sign out' }).click()
+
+  await page.goto('/login')
+  await chooseRole(page, 'Viewer')
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password').fill(`pw-${username}`)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('alert')).toContainText('Choose Planner')
+  await chooseRole(page, 'Planner')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await open(page, 'Election Scenarios')
+  await expect(page.getByRole('button', { name: 'Create scenario' }).first()).toBeVisible()
 })
 
 test('a viewer can open every page but change nothing', async ({ page }) => {

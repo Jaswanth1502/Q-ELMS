@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Modal } from '../components/ui/Dialog'
 import { useAuth } from '../state/auth'
+import { ROLES } from '../utils/roles'
 
 const STEPS = [
   ['Describe the district', 'Generate synthetic voter zones and polling sites, or import your own as CSV files.'],
@@ -24,11 +25,6 @@ const SOLVERS = [
   ['bg-classical', 'Classical', 'OR-Tools CP-SAT', 'Solves the whole district and can prove that no cheaper plan exists.'],
   ['bg-quantum', 'Quantum', 'QAOA on a simulator', 'Solves one area that fits the qubit limit, and shows each step.'],
   ['bg-hybrid', 'Hybrid', 'QAOA with classical steps', 'Splits the district into small quantum problems and joins the answers.'],
-]
-const ROLES = [
-  ['Viewer', 'Reads every page and downloads reports. Every new account starts here.'],
-  ['Planner', 'Also creates scenarios, datasets, settings and solver runs.'],
-  ['Administrator', 'Also manages accounts and reads the audit log.'],
 ]
 
 const LINK = 'inline-flex h-10 items-center justify-center rounded-md border px-4 font-medium whitespace-nowrap'
@@ -66,8 +62,8 @@ const TOPICS = {
   )],
   access: ['Access', () => (
     <>
-      <List>{ROLES.map(([role, text]) => <Item key={role} title={role} text={text} />)}</List>
-      <p className="mt-4 border-t border-line pt-3 text-muted">All election data is synthetic. This is not an official election service.</p>
+      <List>{ROLES.map(({ key, label, text, icon: Icon }) => <Item key={key} title={label} text={text} marker={<Icon size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden />} />)}</List>
+      <p className="mt-4 border-t border-line pt-3 text-muted">New accounts start as viewers until an administrator approves a higher role. All election data is synthetic. This is not an official election service.</p>
     </>
   )],
 }

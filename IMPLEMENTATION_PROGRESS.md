@@ -210,3 +210,17 @@ This file was written at the end from the commit history and the recorded test r
 | **Test results** | All passed; the browser tests ran on the rebuilt Docker stack |
 | **Outstanding issues** | No email check and no password reset by the user; an administrator resets passwords |
 | **Next milestone** | User review |
+
+## Addition: Three roles on the sign-in and sign-up pages
+
+| | |
+|---|---|
+| **Current status** | Complete |
+| **Completed tasks** | Administrator, planner and viewer choices on both pages; the server checks the chosen role at sign-in; higher roles asked for at sign-up wait for an administrator, who approves or declines them |
+| **Files created** | `backend/alembic/versions/0002_requested_role.py`, `frontend/src/components/ui/RoleField.jsx`, `frontend/src/utils/roles.js` |
+| **Files modified** | Auth routes, schemas, user model, sign-in and sign-up pages, header, accounts drawer, home page, tests, documentation |
+| **Commands executed** | `alembic upgrade head`, `alembic check`, `pytest`, `npm run lint`, `npm test`, `npm run e2e` |
+| **Tests executed** | 163 backend, 22 frontend and 7 browser tests |
+| **Test results** | All passed; the browser tests ran on the rebuilt Docker stack |
+| **Outstanding issues** | None known |
+| **Next milestone** | User review |
