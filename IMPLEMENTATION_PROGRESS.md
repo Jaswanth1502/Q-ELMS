@@ -224,3 +224,9 @@ This file was written at the end from the commit history and the recorded test r
 | **Test results** | All passed; the browser tests ran on the rebuilt Docker stack |
 | **Outstanding issues** | None known |
 | **Next milestone** | User review |
+
+### Change: sign-up creates viewers only
+
+The role choice was removed from the sign-up page and its API, at the user's request. Administrators add planners
+and administrators under **Users and audit**. Requests made before this change are kept and can still be approved
+or declined there. The sign-in page keeps the three roles.

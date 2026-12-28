@@ -25,8 +25,8 @@ docker compose logs setup # shows the generated passwords if you left them blank
 ```
 
 Open <http://localhost:8080>. The home page describes the application and leads to sign-in and sign-up.
-Sign in as `planner`, `admin` or `viewer`, or sign up. New accounts are read-only until
-an administrator approves the planner or administrator role. The database is migrated and
+Sign in as `planner`, `admin` or `viewer`, or create a viewer account.
+Only an administrator can add planners and administrators. The database is migrated and
 filled with three synthetic scenarios on the first start. `docker compose down` stops the application;
 adding `-v` also deletes its data.
 

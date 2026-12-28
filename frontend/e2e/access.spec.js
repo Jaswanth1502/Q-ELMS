@@ -14,7 +14,7 @@ test('a wrong password is refused', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
 })
 
-test('a visitor asks for the planner role and gets it when an administrator approves', async ({ page }) => {
+test('a visitor creates a viewer account and becomes a planner only through an administrator', async ({ page }) => {
   const problems = watchForErrors(page)
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: /Plan polling stations/ })).toBeVisible()
@@ -24,7 +24,7 @@ test('a visitor asks for the planner role and gets it when an administrator appr
   }
   await page.getByRole('link', { name: 'Create an account' }).click()
   const username = `e2e.${Date.now()}`
-  await chooseRole(page, 'Planner')
+  await expect(page.getByRole('radio')).toHaveCount(0)
   await page.getByLabel('Full name').fill('Test Visitor')
   await page.getByLabel('Username').fill(username)
   await page.getByLabel('Password', { exact: true }).fill(`pw-${username}`)
@@ -38,7 +38,8 @@ test('a visitor asks for the planner role and gets it when an administrator appr
 
   await signIn(page, 'admin')
   await page.getByRole('button', { name: 'Users and audit' }).click()
-  await page.getByRole('button', { name: `Approve ${username}` }).click()
+  await page.getByLabel(`Role of ${username}`).selectOption('planner')
+  await expect(page.getByText('Account updated')).toBeVisible()
   await expect(page.getByLabel(`Role of ${username}`)).toHaveValue('planner')
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
   await page.getByRole('button', { name: 'Sign out' }).click()

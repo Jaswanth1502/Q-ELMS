@@ -15,7 +15,7 @@ Run on 2026-12-28 with Python 3.13, Node 22 and PostgreSQL 16 with PostGIS 3.4 (
 | Jobs, results and exports | `backend/tests/test_journey.py` | Three solvers compared on one instance; snapshots; cancellation; recovery after a dead worker; two workers never take the same run; all report formats |
 | Datasets | `backend/tests/test_scripts.py` | Committed CSV files are reproducible and importable |
 | Frontend | `frontend/src/test/` | Shared components, request states, forms, roles, pages |
-| Complete journey | `frontend/e2e/` | Real browser against the Docker stack: sign-up with a role request and its approval, new scenario to downloaded reports, infeasible case, viewer, administrator, phone width |
+| Complete journey | `frontend/e2e/` | Real browser against the Docker stack: viewer sign-up and a role change by an administrator, new scenario to downloaded reports, infeasible case, viewer, administrator, phone width |
 
 | Suite | Passed | Failed |
 |---|---|---|

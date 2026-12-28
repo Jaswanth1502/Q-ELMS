@@ -3,7 +3,8 @@
 import pytest
 
 from app.core.config import get_settings
-from app.models import District, Election
+from app.models import District, Election, User
+from app.models.enums import RoleName
 from tests.conftest import Api
 
 ZONES = (
@@ -46,6 +47,7 @@ def test_signup_creates_a_viewer_and_cannot_grant_a_role(client, monkeypatch):
     assert signup(password="short").status_code == 422
     assert signup("Bad Name").status_code == 422
     assert signup(role="admin").status_code == 422
+    assert signup(requested_role="planner").status_code == 422
     created = signup()
     assert created.status_code == 201 and created.json()["user"]["role"] == "viewer"
     headers = {"Authorization": f"Bearer {created.json()['access_token']}"}
@@ -62,17 +64,18 @@ def test_signup_creates_a_viewer_and_cannot_grant_a_role(client, monkeypatch):
     assert signup("third.person").status_code == 403
 
 
-def test_a_requested_role_needs_an_administrator(client):
+def test_an_earlier_role_request_needs_an_administrator(client, db):
     admin = Api(client, "admin")
     account = {"username": "new.planner", "password": "long-enough-1"}
 
     def login(role):
         return client.post("/api/v1/auth/login", json={**account, "role": role})
 
-    body = {**account, "full_name": "New Planner", "requested_role": "planner"}
+    body = {**account, "full_name": "New Planner"}
     created = client.post("/api/v1/auth/signup", json=body).json()
     user, headers = created["user"], {"Authorization": f"Bearer {created['access_token']}"}
-    assert (user["role"], user["requested_role"]) == ("viewer", "planner")
+    db.get(User, user["id"]).requested_role = RoleName.PLANNER
+    db.commit()
     assert client.post("/api/v1/scenarios", json={}, headers=headers).status_code == 403
     url = f"/api/v1/users/{user['id']}"
     assert client.patch(url, json={"role": "planner"}, headers=headers).status_code == 403

@@ -68,9 +68,7 @@ class AccountIn(Input):
 
 
 class SignUpIn(AccountIn):
-    """People who sign up always start as viewers. A higher role is only a request to the administrators."""
-
-    requested_role: RoleName = RoleName.VIEWER
+    """Has no role on purpose: people who sign up are viewers."""
 
 
 class UserCreate(AccountIn):
