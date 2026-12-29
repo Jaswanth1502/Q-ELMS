@@ -98,7 +98,7 @@ export default function Home() {
             </div>
           </div>
           {/* As wide as its column, unless that would push it below a short window. */}
-          <img src="/home/polling-day.svg" width="760" height="600" className="w-full justify-self-end lg:w-[min(100%,calc((100dvh-7rem)*760/600))]" alt="Voters queue at a polling station with a ramp, in front of a district map with station pins" />
+          <img src="/home/application.webp" width="760" height="600" className="w-full justify-self-end lg:w-[min(100%,calc((100dvh-7rem)*760/600))]" alt="Q-ELMS on a laptop, showing a map of India with its states and union territories" />
         </div>
       </main>
       {topic && <Modal title={title} onClose={() => setTopic(null)}><Content /></Modal>}
