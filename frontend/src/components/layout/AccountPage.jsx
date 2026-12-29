@@ -5,9 +5,8 @@ export function AccountPage({ title, description, children, footer }) {
   return (
     <div className="grid min-h-dvh bg-white lg:grid-cols-2">
       <main className="flex flex-col p-6 sm:p-10">
-        <Link to="/home" className="flex items-center gap-2.5 self-start">
-          <img src="/favicon.svg" alt="" className="size-8" />
-          <span className="text-[16px] font-semibold">Q-ELMS</span>
+        <Link to="/home" className="self-start">
+          <img src="/logo.svg" alt="Q-ELMS" className="h-6 w-auto" />
         </Link>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
           <h1 className="text-[24px] leading-tight font-semibold">{title}</h1>

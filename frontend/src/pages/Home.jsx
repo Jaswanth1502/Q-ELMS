@@ -76,7 +76,7 @@ export default function Home() {
     <div className="flex min-h-dvh flex-col bg-white">
       <header className="border-b border-line bg-header">
         <div className="flex h-16 items-center gap-3 px-5 lg:px-8">
-          <span className="flex items-center gap-2.5"><img src="/favicon.svg" alt="" className="size-8" /><span className="text-[16px] font-semibold whitespace-nowrap">Q-ELMS</span></span>
+          <img src="/logo.svg" alt="Q-ELMS" className="h-5.5 w-auto shrink-0" />
           <nav aria-label="About Q-ELMS" className="ml-8 flex gap-6 max-md:hidden">
             {Object.entries(TOPICS).map(([key, [label]]) => <button key={key} type="button" aria-haspopup="dialog" className="text-muted hover:text-ink" onClick={() => setTopic(key)}>{label}</button>)}
           </nav>
