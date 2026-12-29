@@ -95,5 +95,7 @@ datasets, docs         Synthetic data and documentation
 * The hybrid plan gets further from the optimum as the district grows. See the benchmark results.
 * The Andhra Pradesh map has 31,173 of the state's 50,330 polling stations, at the positions of 2017. Sources and
   limits are in [`backend/app/data/README.md`](backend/app/data/README.md).
+* The map of India in the home page picture is an illustration, not a screen of the application. Its outline comes from
+  [react-map](https://github.com/shubhexists/react-maps) (MIT, Shubham Singh).
 * The background map needs access to OpenStreetMap. Without it, boundary, zones and stations still show.
 * The interface follows the written design rules; it has not been compared with the original mockup.
