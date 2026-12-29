@@ -75,7 +75,7 @@ export default function Home() {
   return (
     <div className="flex min-h-dvh flex-col bg-white">
       <header className="border-b border-line bg-header">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5">
+        <div className="flex h-16 items-center gap-3 px-5 lg:px-8">
           <span className="flex items-center gap-2.5"><img src="/favicon.svg" alt="" className="size-8" /><span className="text-[16px] font-semibold whitespace-nowrap">Q-ELMS</span></span>
           <nav aria-label="About Q-ELMS" className="ml-8 flex gap-6 max-md:hidden">
             {Object.entries(TOPICS).map(([key, [label]]) => <button key={key} type="button" aria-haspopup="dialog" className="text-muted hover:text-ink" onClick={() => setTopic(key)}>{label}</button>)}
@@ -85,11 +85,11 @@ export default function Home() {
       </header>
 
       <main className="flex flex-1 items-center">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 lg:grid-cols-[1fr_1.1fr] lg:py-18">
+        <div className="grid w-full items-center gap-10 px-5 py-12 lg:grid-cols-[1fr_1.1fr] lg:px-8 lg:py-6">
           <div>
             <p className="font-medium text-primary">Quantum Election Logistics Management System</p>
-            <h1 className="mt-3 text-[34px] leading-[1.15] font-semibold text-balance sm:text-[44px]">Plan polling stations for a whole district</h1>
-            <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-muted">
+            <h1 className="mt-3 text-[34px] leading-[1.15] font-semibold text-balance sm:text-[44px] lg:text-[clamp(36px,3.6vw,76px)]">Plan polling stations for a whole district</h1>
+            <p className="mt-4 max-w-[36em] text-[clamp(17px,1.2vw,24px)] leading-relaxed text-muted">
               Q-ELMS decides where to open stations, which voters each one serves, and how many staff, voting machines and security personnel it needs.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -97,7 +97,8 @@ export default function Home() {
                 : <><Link to="/signup" className={PRIMARY}>Create an account</Link><button type="button" aria-haspopup="dialog" className={SECONDARY} onClick={() => setTopic('how')}>See how it works</button></>}
             </div>
           </div>
-          <img src="/home/polling-day.svg" width="760" height="600" className="w-full" alt="Voters queue at a polling station with a ramp, in front of a district map with station pins" />
+          {/* As wide as its column, unless that would push it below a short window. */}
+          <img src="/home/polling-day.svg" width="760" height="600" className="w-full justify-self-end lg:w-[min(100%,calc((100dvh-7rem)*760/600))]" alt="Voters queue at a polling station with a ramp, in front of a district map with station pins" />
         </div>
       </main>
       {topic && <Modal title={title} onClose={() => setTopic(null)}><Content /></Modal>}
