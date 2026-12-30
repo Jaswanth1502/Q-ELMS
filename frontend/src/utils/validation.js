@@ -6,7 +6,7 @@ export const text = (value, min = 2, max = 120) => {
 }
 
 export const username = (value) =>
-  /^[a-z0-9._-]{3,60}$/.test(value) ? undefined : 'Use 3 or more lowercase letters, digits, dots or dashes'
+  /^[a-z0-9._@+-]{3,60}$/.test(value) ? undefined : 'Use an email in lowercase, or 3 or more lowercase letters, digits, dots or dashes'
 
 export const number = (value, { min = -Infinity, max = Infinity, integer = false } = {}) => {
   if (value === '' || value === null || value === undefined || Number.isNaN(Number(value))) return 'Enter a number'

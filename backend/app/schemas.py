@@ -35,7 +35,7 @@ class Output(BaseModel):
 class LoginIn(Input):
     username: str = Field(max_length=60)
     password: str = Field(max_length=200)
-    role: RoleName | None = Field(None, description="When given, sign-in needs an account with this role.")
+    role: RoleName | None = Field(None, description="Needs an account with this role, or an administrator.")
 
 
 class UserOut(Output):
@@ -52,7 +52,7 @@ class UserOut(Output):
     def _flatten_role(cls, user):
         if isinstance(user, dict):
             return user
-        return {**{k: getattr(user, k) for k in cls.model_fields if k != "role"}, "role": user.role.name}
+        return {**{k: getattr(user, k) for k in cls.model_fields if k != "role"}, "role": user.effective_role}
 
 
 class TokenOut(Output):
@@ -62,7 +62,7 @@ class TokenOut(Output):
 
 
 class AccountIn(Input):
-    username: Annotated[str, StringConstraints(pattern=r"^[a-z0-9._-]{3,60}$")]
+    username: Annotated[str, StringConstraints(pattern=r"^[a-z0-9._@+-]{3,60}$")]
     full_name: Name
     password: Password
 

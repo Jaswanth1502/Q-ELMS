@@ -24,18 +24,21 @@ def verify_password(password: str, stored: str | None) -> bool:
         return False
 
 
-def create_access_token(user_id: int) -> str:
+def create_access_token(user_id: int, role: str | None = None) -> str:
     settings = get_settings()
     now = datetime.now(UTC)
     claims = {"sub": str(user_id), "iat": now, "exp": now + timedelta(minutes=settings.access_token_minutes)}
+    if role:
+        claims["role"] = role
     return jwt.encode(claims, settings.jwt_secret, algorithm="HS256")
 
 
-def read_access_token(token: str) -> int | None:
+def read_access_token(token: str) -> tuple[int, str | None] | None:
+    """The user id and, when one was chosen at sign-in, the role of the session."""
     try:
         claims = jwt.decode(
             token, get_settings().jwt_secret, algorithms=["HS256"], options={"require": ["exp", "sub"]}
         )
-        return int(claims["sub"])
+        return int(claims["sub"]), claims.get("role")
     except (jwt.InvalidTokenError, ValueError):
         return None

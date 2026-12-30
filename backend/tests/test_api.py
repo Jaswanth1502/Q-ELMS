@@ -8,6 +8,7 @@ from sqlalchemy import select
 from app.core.config import get_settings
 from app.models import District, Election, PollingSite, User
 from app.models.enums import RoleName
+from app.primary_account import make_primary
 from app.services import resources, states
 from tests.conftest import Api
 
@@ -94,6 +95,41 @@ def test_an_earlier_role_request_needs_an_administrator(client, db):
     # A wrong password never reveals the role of an account.
     account["password"] = "wrong"
     assert login("admin").status_code == login("planner").status_code == 401
+
+
+def test_the_primary_account_opens_every_role(client, db):
+    def login(role, name="owner@example.org", password="long-enough-1"):
+        body = {"username": name, "password": password, "role": role}
+        return client.post("/api/v1/auth/login", json=body)
+
+    account = {"username": "owner@example.org", "full_name": "Owner", "password": "long-enough-1"}
+    assert client.post("/api/v1/auth/signup", json=account).status_code == 201
+    assert login("admin").status_code == login("planner").status_code == 403
+    user, generated = make_primary(db, " Owner@Example.org ")
+    db.commit()
+    assert generated is None and user.role.name == RoleName.ADMIN
+
+    # The rights are those of the chosen role, also after the page is loaded again.
+    for role, scenarios, users in (("admin", 422, 200), ("planner", 422, 403), ("viewer", 403, 403)):
+        session = login(role).json()
+        headers = {"Authorization": f"Bearer {session['access_token']}"}
+        assert session["user"]["role"] == role
+        assert client.get("/api/v1/auth/me", headers=headers).json()["role"] == role
+        assert client.post("/api/v1/scenarios", json={}, headers=headers).status_code == scenarios
+        assert client.get("/api/v1/users", headers=headers).status_code == users
+    # An administrator session ends up with the rights of the account when those are reduced.
+    admin_headers = {"Authorization": f"Bearer {login('admin').json()['access_token']}"}
+    Api(client, "admin")("PATCH", f"/users/{user.id}", json={"role": "viewer"})
+    assert client.get("/api/v1/users", headers=admin_headers).status_code == 403
+
+    created, password = make_primary(db, "second@example.org")
+    db.commit()
+    assert login("planner", created.username, password).status_code == 200
+    make_primary(db, created.username, "another-password")
+    assert login("admin", created.username, password).status_code == 401
+    assert login("admin", created.username, "another-password").status_code == 200
+    with pytest.raises(ValueError):
+        make_primary(db, "not a name")
 
 
 def test_every_route_except_the_public_ones_needs_a_token(client):

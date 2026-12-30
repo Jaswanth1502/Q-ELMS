@@ -4188,7 +4188,7 @@
         "type": "null"
        }
       ],
-      "description": "When given, sign-in needs an account with this role."
+      "description": "Needs an account with this role, or an administrator."
      }
     },
     "additionalProperties": false,
@@ -5062,7 +5062,7 @@
     "properties": {
      "username": {
       "type": "string",
-      "pattern": "^[a-z0-9._-]{3,60}$",
+      "pattern": "^[a-z0-9._@+-]{3,60}$",
       "title": "Username"
      },
      "full_name": {
@@ -5136,7 +5136,7 @@
     "properties": {
      "username": {
       "type": "string",
-      "pattern": "^[a-z0-9._-]{3,60}$",
+      "pattern": "^[a-z0-9._@+-]{3,60}$",
       "title": "Username"
      },
      "full_name": {
