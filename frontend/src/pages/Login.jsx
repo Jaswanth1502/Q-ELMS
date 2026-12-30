@@ -19,7 +19,7 @@ export default function Login() {
       <form onSubmit={form.submit(send)} noValidate className="flex flex-col gap-4">
         {failure ? <div role="alert"><Notice tone="warning">{failure}</Notice></div> : expired && <Notice>Your session has ended. Sign in again.</Notice>}
         <RoleField label="Role" value={form.values.role} error={form.errors.role} onChange={(v) => form.set('role', v)} />
-        <TextField label="Username" autoComplete="username" autoCapitalize="none" value={form.values.username} error={form.errors.username} onChange={(v) => form.set('username', v)} />
+        <TextField label="Username or email" autoComplete="username" autoCapitalize="none" value={form.values.username} error={form.errors.username} onChange={(v) => form.set('username', v)} />
         <TextField label="Password" type="password" autoComplete="current-password" value={form.values.password} error={form.errors.password} onChange={(v) => form.set('password', v)} />
         <Button type="submit" variant="primary" busy={busy}>Sign in</Button>
       </form>

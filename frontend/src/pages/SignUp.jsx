@@ -30,7 +30,7 @@ export default function SignUp() {
         <form onSubmit={form.submit(send)} noValidate className="flex flex-col gap-4">
           {failure && <div role="alert"><Notice tone="warning">{failure}</Notice></div>}
           <TextField label="Full name" autoComplete="name" {...field('full_name')} />
-          <TextField label="Username" autoComplete="username" autoCapitalize="none" hint="Lowercase letters, digits, dots and dashes" {...field('username')} />
+          <TextField label="Username or email" autoComplete="username" autoCapitalize="none" hint="Lowercase letters" {...field('username')} />
           <TextField label="Password" type="password" autoComplete="new-password" hint="At least 10 characters" {...field('password')} />
           <TextField label="Repeat password" type="password" autoComplete="new-password" {...field('repeat')} />
           <Button type="submit" variant="primary" busy={busy}>Sign up</Button>

@@ -63,7 +63,7 @@ function Users() {
       </Loadable>
       <form onSubmit={create} noValidate className="card grid gap-3 p-4 sm:grid-cols-2">
         <h3 className="font-semibold sm:col-span-2">Add an account</h3>
-        <TextField label="Username" autoComplete="off" {...field('username')} />
+        <TextField label="Username or email" autoComplete="off" {...field('username')} />
         <TextField label="Full name" autoComplete="off" {...field('full_name')} />
         <TextField label="Password" type="password" autoComplete="new-password" hint="At least 10 characters" {...field('password')} />
         <SelectField label="Role" options={OPTIONS} {...field('role')} />

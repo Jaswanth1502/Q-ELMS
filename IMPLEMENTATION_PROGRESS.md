@@ -249,3 +249,9 @@ estimates. Sources and limits: `backend/app/data/README.md`.
 The Dashboard map and the Geographical Analysis page now open on the Andhra Pradesh stations and voter zones, and a
 scenario in a real district is selected before the synthetic samples. The plan of the chosen scenario is on the
 second tab of both. Checked by updating an installation of the first release, which receives the new data on start.
+
+### Change: primary account
+
+An administrator can sign in as administrator, planner or viewer, and has only the rights of the chosen role until
+signing out; the server enforces this. `python -m app.primary_account NAME` makes an existing or new account the
+administrator without touching other data. Email addresses are accepted as usernames.

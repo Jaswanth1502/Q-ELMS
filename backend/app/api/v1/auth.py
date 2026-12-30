@@ -45,14 +45,19 @@ def login(body: LoginIn, db: Db):
             db.commit()
         raise Unauthorised("The username or password is not correct.")
     # Only somebody who knows the password learns which role the account has.
-    if body.role and body.role != user.role.name:
+    # An administrator may choose any role, and works with the rights of that role until signing out.
+    if body.role and user.role.name not in (body.role, RoleName.ADMIN):
         waiting = body.role == user.requested_role
         reason = "This role has not been approved yet." if waiting else "This account has another role."
         raise Forbidden(f"{reason} Choose {LABELS[user.role.name]} to sign in.")
     user.failed_logins, user.locked_until, user.last_login_at = 0, None, now
-    audit.record(db, user.id, "user.login", "user", user.id)
+    user.acting_role = body.role
+    audit.record(db, user.id, "user.login", "user", user.id, role=user.effective_role.value)
     db.commit()
-    return {"access_token": create_access_token(user.id), "user": UserOut.model_validate(user)}
+    return {
+        "access_token": create_access_token(user.id, user.effective_role.value),
+        "user": UserOut.model_validate(user),
+    }
 
 
 @router.get("/auth/signup", response_model=SignUpStatus)

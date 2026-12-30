@@ -17,16 +17,17 @@ _bearer = HTTPBearer(auto_error=False)
 
 
 def current_user(db: Db, token: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]) -> User:
-    user_id = read_access_token(token.credentials) if token else None
-    user = db.get(User, user_id) if user_id else None
+    session = read_access_token(token.credentials) if token else None
+    user = db.get(User, session[0]) if session else None
     if user is None or not user.is_active:
         raise Unauthorised("Sign in to continue.")
+    user.acting_role = RoleName(session[1]) if session[1] else None
     return user
 
 
 def _require(*roles: RoleName):
     def check(user: Annotated[User, Depends(current_user)]) -> User:
-        if user.role.name not in roles:
+        if user.effective_role not in roles:
             raise Forbidden("Your role does not allow this action.")
         return user
 

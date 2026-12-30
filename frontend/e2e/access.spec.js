@@ -85,6 +85,20 @@ test('an administrator manages accounts and reads the audit log', async ({ page 
   await expect(drawer.getByRole('table', { name: 'Audit log' }).getByText('admin', { exact: true }).first()).toBeVisible()
 })
 
+test('an administrator can sign in to the planner area', async ({ page }) => {
+  await page.goto('/login')
+  await chooseRole(page, 'Planner')
+  await page.getByLabel('Username').fill('admin')
+  await page.getByLabel('Password').fill(process.env.SEED_ADMIN_PASSWORD)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await open(page, 'Election Scenarios')
+  await expect(page.getByRole('button', { name: 'Create scenario' }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Users and audit' })).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Users and audit' })).toHaveCount(0)
+})
+
 test('every page fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')

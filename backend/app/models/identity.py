@@ -34,6 +34,15 @@ class User(Base, TimestampMixin):
 
     role: Mapped[Role] = relationship(lazy="joined")
 
+    # Not stored. The role an administrator chose for this session, set from the access token.
+    acting_role = None
+
+    @property
+    def effective_role(self) -> RoleName:
+        """Administrators may work with fewer rights. Nobody gets more than their account has."""
+        own = self.role.name
+        return self.acting_role if self.acting_role and own == RoleName.ADMIN else own
+
 
 class AuditLog(Base, TimestampMixin):
     __tablename__ = "audit_logs"
